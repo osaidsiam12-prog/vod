@@ -1,5 +1,52 @@
 {
   "schema_version": 1,
-  "updated_at": null,
-  "sources": []
+  "updated_at": "2026-11-29",
+  "sources": [
+    {
+      "id": "film-movement",
+      "name": "Film Movement",
+      "homepage": "https://filmmovement.com/",
+      "content_types": [
+        "film-metadata",
+        "official-distribution-information"
+      ],
+      "authorization": "reference-links-only",
+      "checked_at": "2026-11-29",
+      "notes": "مرجع بيانات فيلم ذيب؛ لا يعني ذلك إتاحة إعادة نشر الفيلم أو بثه."
+    },
+    {
+      "id": "imdb",
+      "name": "IMDb",
+      "homepage": "https://www.imdb.com/",
+      "content_types": [
+        "title-identification",
+        "basic-metadata"
+      ],
+      "authorization": "reference-links-only",
+      "checked_at": "2026-11-29",
+      "notes": "روابط تعريفية للأعمال؛ لا تُنسخ الصور أو النصوص المحمية إلى المستودع."
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "homepage": "https://www.netflix.com/",
+      "content_types": [
+        "official-title-pages"
+      ],
+      "authorization": "reference-links-only",
+      "checked_at": "2026-11-29",
+      "notes": "صفحات تعريف رسمية لبعض الأعمال؛ توفر العنوان يختلف حسب البلد والاشتراك."
+    },
+    {
+      "id": "amman-international-film-festival",
+      "name": "Amman International Film Festival",
+      "homepage": "https://aiff.jo/",
+      "content_types": [
+        "festival-catalog-metadata"
+      ],
+      "authorization": "reference-links-only",
+      "checked_at": "2026-11-29",
+      "notes": "مرجع بيانات مهرجان لفيلم فرحة، بما في ذلك معلومات اللغة والترجمة المنشورة في الكتالوج."
+    }
+  ]
 }
