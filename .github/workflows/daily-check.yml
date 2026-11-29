@@ -25,6 +25,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Refresh public WitAnime metadata snapshot
+        if: github.event_name != 'pull_request'
+        run: python scripts/sync_witanime.py
       - name: Enrich catalog with verified Wikidata identifiers
         if: github.event_name != 'pull_request'
         run: python scripts/sync_wikidata.py
@@ -35,9 +38,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet -- catalog.json; then
-            git add catalog.json
-            git commit -m "chore: sync verified catalog metadata"
+          if ! git diff --quiet -- catalog.json anime_discovery.json; then
+            git add catalog.json anime_discovery.json
+            git commit -m "chore: sync verified catalog and anime metadata"
             git push
           else
             echo "No catalog metadata changes."
