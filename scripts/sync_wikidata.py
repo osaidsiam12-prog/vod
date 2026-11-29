@@ -10,6 +10,8 @@ import json
 import re
 import sys
 import time
+import email.utils
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -18,16 +20,50 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "catalog.json"
 API = "https://www.wikidata.org/w/api.php"
 USER_AGENT = "ArabicVODLibraryMetadataSync/1.0 (GitHub Actions; metadata-only)"
+MIN_REQUEST_INTERVAL = 1.1
+MAX_RETRIES = 5
+_LAST_REQUEST_AT = 0.0
+_SEARCH_CACHE = {}
 MOVIE_CLASSES = {"Q11424", "Q506240", "Q24869"}
 SERIES_CLASSES = {"Q5398426", "Q581714", "Q63952888", "Q21191270"}
 EPISODE_CLASSES = {"Q21191270", "Q1983062"}
 
 
 def api_json(params):
+    """Make paced Wikidata requests and respect server throttling."""
+    global _LAST_REQUEST_AT
     url = API + "?" + urllib.parse.urlencode(params)
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=20) as response:
-        return json.loads(response.read().decode("utf-8"))
+    for attempt in range(MAX_RETRIES + 1):
+        wait = MIN_REQUEST_INTERVAL - (time.monotonic() - _LAST_REQUEST_AT)
+        if wait > 0:
+            time.sleep(wait)
+        request = urllib.request.Request(
+            url,
+            headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+        )
+        _LAST_REQUEST_AT = time.monotonic()
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (429, 503) or attempt >= MAX_RETRIES:
+                raise
+            retry_after = exc.headers.get("Retry-After", "")
+            delay = None
+            if retry_after:
+                try:
+                    delay = max(0.0, float(retry_after))
+                except ValueError:
+                    try:
+                        retry_date = email.utils.parsedate_to_datetime(retry_after)
+                        delay = max(0.0, (retry_date - dt.datetime.now(dt.timezone.utc)).total_seconds())
+                    except (TypeError, ValueError, OverflowError):
+                        delay = None
+            if delay is None:
+                delay = min(60.0, 2.0 ** (attempt + 1))
+            print(f"WARNING: Wikidata HTTP {exc.code}; retrying in {delay:.1f}s (attempt {attempt + 1}/{MAX_RETRIES})")
+            time.sleep(delay)
+    raise RuntimeError("Wikidata request retries exhausted")
 
 
 def normalized(value):
@@ -37,6 +73,9 @@ def normalized(value):
 def search_exact(title):
     if not title:
         return None
+    cache_key = normalized(title)
+    if cache_key in _SEARCH_CACHE:
+        return _SEARCH_CACHE[cache_key]
     data = api_json({
         "action": "wbsearchentities",
         "search": title,
@@ -54,7 +93,9 @@ def search_exact(title):
             continue
         qid = hit.get("id", "")
         if re.fullmatch(r"Q[1-9][0-9]*", qid):
+            _SEARCH_CACHE[cache_key] = qid
             return qid
+    _SEARCH_CACHE[cache_key] = None
     return None
 
 
@@ -109,7 +150,6 @@ def main():
                 qid = None
             if qid:
                 break
-            time.sleep(0.2)
         if not qid:
             skipped += 1
             continue
@@ -138,7 +178,6 @@ def main():
         except Exception as exc:
             print(f"UNVERIFIED: {item.get('id')}: entity verification failed: {exc}")
             skipped += 1
-        time.sleep(0.2)
 
     if attached:
         data["updated_at"] = dt.datetime.now(dt.timezone.utc).date().isoformat()
