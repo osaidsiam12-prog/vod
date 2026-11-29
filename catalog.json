@@ -256,7 +256,10 @@
       "source_page_url": "https://www.netflix.com/title/81106900",
       "stream_url": null,
       "stream_authorized": false,
-      "last_verified": null
+      "last_verified": null,
+      "wikidata_id": "Q101542419",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q101542419",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "naruto-2002",
@@ -387,7 +390,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-29",
-      "availability_status": "metadata_only"
+      "availability_status": "metadata_only",
+      "wikidata_id": "Q136700760",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q136700760",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "madden-2026",
@@ -435,7 +441,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-29",
-      "availability_status": "metadata_only"
+      "availability_status": "metadata_only",
+      "wikidata_id": "Q126390739",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q126390739",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "focker-in-law-2026",
@@ -459,7 +468,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-29",
-      "availability_status": "metadata_only"
+      "availability_status": "metadata_only",
+      "wikidata_id": "Q135713425",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q135713425",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "hexed-2026",
@@ -508,7 +520,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-29",
-      "availability_status": "metadata_only"
+      "availability_status": "metadata_only",
+      "wikidata_id": "Q135873455",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q135873455",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "the-greatest-2026",
@@ -692,7 +707,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-29",
-      "availability_status": "metadata_only"
+      "availability_status": "metadata_only",
+      "wikidata_id": "Q48816554",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q48816554",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "black-doves-s2-2026",
@@ -717,7 +735,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-29",
-      "availability_status": "metadata_only"
+      "availability_status": "metadata_only",
+      "wikidata_id": "Q123153922",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q123153922",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "rings-of-power-s3-2026",
