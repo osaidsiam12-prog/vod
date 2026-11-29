@@ -808,7 +808,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-29",
-      "availability_status": "metadata_only"
+      "availability_status": "metadata_only",
+      "wikidata_id": "Q125020382",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q125020382",
+      "metadata_provider": "Wikidata"
     }
   ]
 }
