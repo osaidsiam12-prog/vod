@@ -103,7 +103,27 @@ def main():
             parsed = urllib.parse.urlparse(url)
             path = parsed.path.lower().rstrip("/")
             title = (link.get("title") or link.get("text") or "").strip()
-            if not title or len(title) > 180:
+            if len(title) > 180:
+                continue
+
+            # Exclude pagination URLs from detail records.
+            if path == "/episode/page" or path.startswith("/episode/page/") or path == "/anime/page" or path.startswith("/anime/page/"):
+                continue
+
+            # Listing cards sometimes expose only a type/year label. Prefer the
+            # human-readable URL slug over saving that generic label.
+            import re
+            generic_title = (
+                not title
+                or title.isdigit()
+                or title in ("إغلاق القائمة", "القائمة", "التالي", "السابق", "عرض المزيد")
+                or bool(re.fullmatch(r"(?:مسلسل|فيلم|أونا|أوفا)?\\s*20\\d{2}", title))
+            )
+            if generic_title and (path.startswith("/anime/") or path.startswith("/episode/")):
+                slug = urllib.parse.unquote(path.rsplit("/", 1)[-1])
+                slug = re.sub(r"-الحلقة-\\d+.*$", "", slug)
+                title = " ".join(part.capitalize() for part in slug.replace("-", " ").split())
+            if not title:
                 continue
 
             # Collect only title/episode detail pages, never player/embed/video endpoints.
