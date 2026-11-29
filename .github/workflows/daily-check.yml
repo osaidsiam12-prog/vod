@@ -1,4 +1,4 @@
-name: Daily VOD library check
+name: Daily VOD metadata sync and validation
 
 on:
   push:
@@ -10,18 +10,33 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  validate:
+  sync-and-validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
+      - name: Enrich catalog with verified Wikidata identifiers
+        run: python scripts/sync_wikidata.py
       - name: Validate catalog and probe playlist URLs
         run: python scripts/validate_library.py
+      - name: Commit metadata updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- catalog.json; then
+            git add catalog.json
+            git commit -m "chore: sync verified catalog metadata"
+            git push
+          else
+            echo "No catalog metadata changes."
+          fi
