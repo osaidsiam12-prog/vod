@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "catalog.json"
 API = "https://www.wikidata.org/w/api.php"
 USER_AGENT = "ArabicVODLibraryMetadataSync/1.0 (GitHub Actions; metadata-only)"
-MOVIE_CLASSES = {"Q11424", "Q506240", "Q24869", "Q2095"}
+MOVIE_CLASSES = {"Q11424", "Q506240", "Q24869"}
 SERIES_CLASSES = {"Q5398426", "Q581714", "Q63952888", "Q21191270"}
 EPISODE_CLASSES = {"Q21191270", "Q1983062"}
 
