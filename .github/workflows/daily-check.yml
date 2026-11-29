@@ -26,10 +26,12 @@ jobs:
         with:
           python-version: "3.x"
       - name: Enrich catalog with verified Wikidata identifiers
+        if: github.event_name != 'pull_request'
         run: python scripts/sync_wikidata.py
       - name: Validate catalog and probe playlist URLs
         run: python scripts/validate_library.py
       - name: Commit metadata updates
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
