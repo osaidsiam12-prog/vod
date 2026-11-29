@@ -47,6 +47,20 @@
       "authorization": "reference-links-only",
       "checked_at": "2026-11-29",
       "notes": "مرجع بيانات مهرجان لفيلم فرحة، بما في ذلك معلومات اللغة والترجمة المنشورة في الكتالوج."
+    },
+    {
+      "id": "witanime-onl",
+      "name": "WitAnime",
+      "homepage": "https://witanime.onl/",
+      "content_types": [
+        "anime-title-discovery",
+        "anime-episode-listings",
+        "anime-release-status",
+        "anime-film-metadata"
+      ],
+      "authorization": "reference-links-only",
+      "checked_at": "2026-11-29",
+      "notes": "مصدر استكشاف للبيانات الوصفية العامة وقوائم العناوين والحلقات. لا تُنسخ روابط المشغلات أو الفيديو، ولا تُعامل صفحة الحلقة كرابط بث مباشر. حالات الترجمة والدبلجة لا تُفترض ويجب التحقق منها بشكل مستقل."
     }
   ]
 }
