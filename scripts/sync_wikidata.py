@@ -140,8 +140,11 @@ def main():
             skipped += 1
         time.sleep(0.2)
 
-    data["updated_at"] = dt.datetime.now(dt.timezone.utc).date().isoformat()
-    CATALOG.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if attached:
+        data["updated_at"] = dt.datetime.now(dt.timezone.utc).date().isoformat()
+        CATALOG.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    else:
+        print("No verified metadata changes; catalog left untouched.")
     print(f"Metadata sync: {attached} identifier(s) attached; {skipped} skipped")
     return 0
 
