@@ -2,15 +2,10 @@
   "schema_version": 1,
   "source_id": "witanime-onl",
   "source_homepage": "https://witanime.onl/",
-  "observed_at": "2026-11-29T17:20:53+00:00",
+  "observed_at": "2026-11-29T17:28:48+00:00",
   "purpose": "metadata_discovery_only",
-  "disclaimer": "Public metadata and detail-page links only. No player or video URLs. Subtitle, dubbing, and redistribution rights are not inferred.",
+  "disclaimer": "Bounded public listing metadata and detail-page links only. No player, embed, download, or video URLs. Subtitle, dubbing, and redistribution rights are not inferred.",
   "latest_anime": [
-    {
-      "title": "قائمة الانمي",
-      "detail_url": "https://witanime.onl/anime/",
-      "source_status": "listed"
-    },
     {
       "title": "أونا 2026",
       "detail_url": "https://witanime.onl/anime/shiguang-dailiren-iii/",
@@ -67,7 +62,7 @@
       "source_status": "listed"
     },
     {
-      "title": "مسلسل 2026",
+      "title": "Futsutsuka na Akujo dewa Gozaimasu ga: Suuguu Chouso Torikae Den",
       "detail_url": "https://witanime.onl/anime/futsutsuka-na-akujo-dewa-gozaimasu-ga-suuguu-chouso-torikae-den/",
       "source_status": "listed"
     },
@@ -115,13 +110,179 @@
       "title": "Tefuda ga Oome no Victoria",
       "detail_url": "https://witanime.onl/anime/tefuda-ga-oome-no-victoria/",
       "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2026",
+      "detail_url": "https://witanime.onl/anime/kimi-wo-aisuru-ki-wa-nai-to-itta-jiki-koushaku-sama-ga-nazeka-dekiai-shitekimasu/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2023",
+      "detail_url": "https://witanime.onl/anime/oshi-no-ko/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2024",
+      "detail_url": "https://witanime.onl/anime/oshi-no-ko-2nd-season/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2026",
+      "detail_url": "https://witanime.onl/anime/oshi-no-ko-3rd-season/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2025",
+      "detail_url": "https://witanime.onl/anime/compass-2-0-sentou-setsuri-kaiseki-system/",
+      "source_status": "listed"
+    },
+    {
+      "title": "أوفا 1991",
+      "detail_url": "https://witanime.onl/anime/1-gatsu-ni-wa-christmas/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2020",
+      "detail_url": "https://witanime.onl/anime/100-man-no-inochi-no-ue-ni-ore-wa-tatteiru/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2021",
+      "detail_url": "https://witanime.onl/anime/100-man-no-inochi-no-ue-ni-ore-wa-tatteiru-2nd-season/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2023",
+      "detail_url": "https://witanime.onl/anime/16bit-sensation-another-layer/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2021",
+      "detail_url": "https://witanime.onl/anime/2-43-seiin-koukou-danshi-volley-bu/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2024",
+      "detail_url": "https://witanime.onl/anime/2-5-jigen-no-ririsa/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2020",
+      "detail_url": "https://witanime.onl/anime/22-7/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2026",
+      "detail_url": "https://witanime.onl/anime/29-sai-dokushin-chuuken-boukensha-no-nichijou/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2017",
+      "detail_url": "https://witanime.onl/anime/3-gatsu-no-lion-2nd-season/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2025",
+      "detail_url": "https://witanime.onl/anime/3-nen-z-gumi-ginpachi-sensei/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2019",
+      "detail_url": "https://witanime.onl/anime/3d-kanojo-real-girl-2nd-season/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2022",
+      "detail_url": "https://witanime.onl/anime/4-nin-wa-sorezore-uso-wo-tsuku/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2019",
+      "detail_url": "https://witanime.onl/anime/5-toubun-no-hanayome-2/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2021",
+      "detail_url": "https://witanime.onl/anime/5-toubun-no-hanayome-%e2%88%ac/",
+      "source_status": "listed"
+    },
+    {
+      "title": "فيلم 2022",
+      "detail_url": "https://witanime.onl/anime/5-toubun-no-hanayome-movie/",
+      "source_status": "listed"
+    },
+    {
+      "title": "World Is Dancing",
+      "detail_url": "https://witanime.onl/anime/world-is-dancing/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Digimon Beatbreak",
+      "detail_url": "https://witanime.onl/anime/digimon-beatbreak/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Grand Blue Season 3",
+      "detail_url": "https://witanime.onl/anime/grand-blue-season-3/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Tenkou-saki no Seiso Karen na Bishoujo ga, Mukashi Danshi to Omotte Issho ni Asonda Osananajimi Datta Ken",
+      "detail_url": "https://witanime.onl/anime/tenkou-saki-no-seiso-karen-na-bishoujo-ga-mukashi-danshi-to-omotte-issho-ni-asonda-osananajimi-datta-ken/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Toradora!",
+      "detail_url": "https://witanime.onl/anime/toradora/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Buchigire Reijou wa Houfuku wo Chikaimashita. Madousho no Chikara de Sokoku wo Tatakitsubushimasu",
+      "detail_url": "https://witanime.onl/anime/buchigire-reijou-wa-houfuku-wo-chikaimashita-madousho-no-chikara-de-sokoku-wo-tatakitsubushimasu/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Saikyou Degarashi Ouji no Anyaku Teii Arasoi",
+      "detail_url": "https://witanime.onl/anime/saikyou-degarashi-ouji-no-anyaku-teii-arasoi/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Toumei na Yoru ni Kakeru Kimi to, Me ni Mienai Koi wo Shita.",
+      "detail_url": "https://witanime.onl/anime/toumei-na-yoru-ni-kakeru-kimi-to-me-ni-mienai-koi-wo-shita/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Gaikotsu Kishi-sama, Tadaima Isekai e Odekakechuu II",
+      "detail_url": "https://witanime.onl/anime/gaikotsu-kishi-sama-tadaima-isekai-e-odekakechuu-ii/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Nijusseiki Denki Mokuroku: Eureka Evrika",
+      "detail_url": "https://witanime.onl/anime/nijusseiki-denki-mokuroku-eureka-evrika/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Azur Lane: Bisoku Zenshin! Ni!!",
+      "detail_url": "https://witanime.onl/anime/azur-lane-bisoku-zenshin-ni/",
+      "source_status": "listed"
+    },
+    {
+      "title": "One Piece",
+      "detail_url": "https://witanime.onl/anime/one-piece/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Sayonara Lara",
+      "detail_url": "https://witanime.onl/anime/sayonara-lara/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Mushoku Tensei III: Isekai Ittara Honki Dasu",
+      "detail_url": "https://witanime.onl/anime/mushoku-tensei-iii-isekai-ittara-honki-dasu/",
+      "source_status": "listed"
     }
   ],
   "latest_episodes": [
-    {
-      "title": "قائمة الحلقات",
-      "detail_url": "https://witanime.onl/episode/"
-    },
     {
       "title": "الحلقة 9",
       "detail_url": "https://witanime.onl/episode/bai-ri-cheng-wang-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-9-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
@@ -169,6 +330,206 @@
     {
       "title": "الحلقة 65",
       "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-65-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 64",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-64-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 63",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-63-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 62",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-62-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 4",
+      "detail_url": "https://witanime.onl/episode/world-is-dancing-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-4-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 61",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-61-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 39",
+      "detail_url": "https://witanime.onl/episode/digimon-beatbreak-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-39-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 60",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-60-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/grand-blue-season-3-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "2",
+      "detail_url": "https://witanime.onl/episode/page/2/"
+    },
+    {
+      "title": "إغلاق القائمة",
+      "detail_url": "https://witanime.onl/episode/page/3/"
+    },
+    {
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/tenkou-saki-no-seiso-karen-na-bishoujo-ga-mukashi-danshi-to-omotte-issho-ni-asonda-osananajimi-datta-ken-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 25",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-25-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 22",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-22-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 59",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-59-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 24",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-24-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 23",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-23-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/buchigire-reijou-wa-houfuku-wo-chikaimashita-madousho-no-chikara-de-sokoku-wo-tatakitsubushimasu-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/saikyou-degarashi-ouji-no-anyaku-teii-arasoi-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/toumei-na-yoru-ni-kakeru-kimi-to-me-ni-mienai-koi-wo-shita-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/gaikotsu-kishi-sama-tadaima-isekai-e-odekakechuu-ii-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 21",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-21-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 57",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-57-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 58",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-58-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 56",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-56-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 54",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-54-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 55",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-55-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 51",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-51-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 53",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-53-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 20",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-20-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 52",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-52-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 19",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-19-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 18",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-18-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 50",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-50-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 17",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-17-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 16",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-16-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 15",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-15-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 14",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-14-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 46",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-46-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 13",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-13-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 12",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-12-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/nijusseiki-denki-mokuroku-eureka-evrika-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 2",
+      "detail_url": "https://witanime.onl/episode/futsutsuka-na-akujo-dewa-gozaimasu-ga-suuguu-chouso-torikae-den-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-2-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 11",
+      "detail_url": "https://witanime.onl/episode/toradora-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-11-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/azur-lane-bisoku-zenshin-ni-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 2",
+      "detail_url": "https://witanime.onl/episode/azur-lane-bisoku-zenshin-ni-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-2-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 1170",
+      "detail_url": "https://witanime.onl/episode/one-piece-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-1170-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 47",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-47-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 48",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-48-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/sayonara-lara-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 4",
+      "detail_url": "https://witanime.onl/episode/mushoku-tensei-iii-isekai-ittara-honki-dasu-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-4-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     }
   ],
   "verification": {
@@ -176,5 +537,17 @@
     "arabic_dubbing": "unknown",
     "playback_urls": "not_collected",
     "rights_to_redistribute": "not_established"
+  },
+  "discovery_scope": {
+    "listing_pages_checked": [
+      "https://witanime.onl/",
+      "https://witanime.onl/anime/",
+      "https://witanime.onl/episode/",
+      "https://witanime.onl/episode/page/2/",
+      "https://witanime.onl/episode/page/3/"
+    ],
+    "listing_page_limit": 5,
+    "truncated": false,
+    "fetch_warnings": []
   }
 }
