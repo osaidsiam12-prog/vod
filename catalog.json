@@ -76,15 +76,18 @@
       "audio_language": [
         "ar"
       ],
-      "subtitle_language": [],
-      "subtitle_status": "unknown",
+      "subtitle_language": [
+        "en",
+        "ar"
+      ],
+      "subtitle_status": "reported",
       "poster": null,
       "synopsis": "فتاة فلسطينية تحاول النجاة وسط أحداث عام 1948 بعد أن تُحبس في مخزن.",
-      "source_name": "IMDb",
-      "source_page_url": "https://www.imdb.com/title/tt115의",
+      "source_name": "IMDb / Amman International Film Festival",
+      "source_page_url": "https://www.imdb.com/title/tt11555492/",
       "stream_url": null,
       "stream_authorized": false,
-      "last_verified": null
+      "last_verified": "2026-11-29"
     },
     {
       "id": "inception-2010",
