@@ -842,6 +842,34 @@
       "wikidata_id": "Q125020382",
       "wikidata_url": "https://www.wikidata.org/wiki/Q125020382",
       "metadata_provider": "Wikidata"
+    },
+    {
+      "id": "black-clover-s2-e1",
+      "title": "Black Clover — الموسم الثاني، الحلقة 1",
+      "original_title": "Black Clover",
+      "type": "episode",
+      "year": 2018,
+      "season_number": 2,
+      "episode_number": 1,
+      "genres": [
+        "أنمي",
+        "أكشن",
+        "فانتازيا"
+      ],
+      "country": [
+        "اليابان"
+      ],
+      "audio_language": [],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "",
+      "source_name": "MEGA — رابط مقدم من المستخدم",
+      "source_page_url": "https://mega.nz/file/vjRhRRxR#gRSR3GMHV-4GtcrZ0t-CnVzu2cRZlpAPBH_cEOD9rwE",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null,
+      "availability_status": "external_file_link_unverified"
     }
   ]
 }
