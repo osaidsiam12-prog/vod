@@ -32,7 +32,10 @@
       "source_page_url": "https://filmmovement.com/theeb",
       "stream_url": null,
       "stream_authorized": false,
-      "last_verified": "2026-11-29"
+      "last_verified": "2026-11-29",
+      "wikidata_id": "Q20422190",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q20422190",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "capernaum-2018",
@@ -142,7 +145,10 @@
       "source_page_url": "https://www.imdb.com/title/tt0816692/",
       "stream_url": null,
       "stream_authorized": false,
-      "last_verified": null
+      "last_verified": null,
+      "wikidata_id": "Q13417189",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q13417189",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "parasite-2019",
