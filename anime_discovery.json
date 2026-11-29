@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "source_id": "witanime-onl",
+  "source_homepage": "https://witanime.onl/",
+  "observed_at": "2026-11-29",
+  "purpose": "metadata_discovery_only",
+  "disclaimer": "لقطة من قوائم الصفحة الرئيسية الظاهرة عند الفحص؛ ليست استخراجاً شاملاً للموقع. حالات العرض والنشر من الموقع كما ظهرت وقت الفحص وقد تتغير. لا تتضمن روابط تشغيل أو مشغلات. الترجمة والدبلجة العربية غير مؤكدة ما لم يُذكر تحقق مستقل.",
+  "latest_anime": [
+    {
+      "title": "Shiguang Dailiren III",
+      "type": "ONA",
+      "year": 2026,
+      "status": "upcoming",
+      "detail_url": "https://witanime.onl/anime/shiguang-dailiren-iii/"
+    },
+    {
+      "title": "Durarara!!",
+      "type": "series",
+      "year": 2010,
+      "status": "completed",
+      "detail_url": "https://witanime.onl/anime/durarara/"
+    },
+    {
+      "title": "Boku no Hero Academia: I Am a Hero Too",
+      "type": "ONA",
+      "year": 2026,
+      "status": "upcoming",
+      "detail_url": null
+    },
+    {
+      "title": "Banana Fish",
+      "type": "series",
+      "year": 2018,
+      "status": "completed",
+      "detail_url": null
+    },
+    {
+      "title": "Bleach: Sennen Kessen-hen - Kashin-tan",
+      "type": "series",
+      "year": 2026,
+      "status": "airing",
+      "detail_url": "https://witanime.onl/anime/bleach-sennen-kessen-hen-kashin-tan/"
+    },
+    {
+      "title": "Heroine? Seijo? Iie, All Works Maid desu (Hokori)",
+      "type": "anime",
+      "year": 2026,
+      "status": "listed",
+      "detail_url": null
+    },
+    {
+      "title": "Nige Jouzu no Wakagimi 2nd Season",
+      "type": "series",
+      "year": 2026,
+      "status": "airing",
+      "detail_url": "https://witanime.onl/anime/nige-jouzu-no-wakagimi-2nd-season/"
+    },
+    {
+      "title": "Touch",
+      "type": "series",
+      "year": 1985,
+      "status": "completed",
+      "detail_url": "https://witanime.onl/anime/touch/"
+    },
+    {
+      "title": "Shibou Yuugi de Meshi wo Kuu. 44: Cloudy Beach",
+      "type": "film",
+      "year": 2026,
+      "status": "completed",
+      "detail_url": "https://witanime.onl/anime/shibou-yuugi-de-meshi-wo-kuu-44-cloudy-beach/"
+    },
+    {
+      "title": "Kyousou Giga (TV)",
+      "type": "series",
+      "year": 2013,
+      "status": "completed",
+      "detail_url": null
+    },
+    {
+      "title": "Akuyaku Reijou Tensei Ojisan",
+      "type": "series",
+      "year": 2025,
+      "status": "completed",
+      "detail_url": null
+    },
+    {
+      "title": "Futsutsuka na Akujo dewa Gozaimasu ga: Suuguu Chouso Torikae Den",
+      "type": "series",
+      "year": 2026,
+      "status": "upcoming",
+      "detail_url": null
+    },
+    {
+      "title": "FLCL: Grunge",
+      "type": "series",
+      "year": 2023,
+      "status": "completed",
+      "detail_url": null
+    },
+    {
+      "title": "Oni no Hanayome",
+      "type": "series",
+      "year": 2026,
+      "status": "airing",
+      "detail_url": "https://witanime.onl/anime/oni-no-hanayome/"
+    },
+    {
+      "title": "Hanaori-san wa Tensei shitemo Kenka ga Shitai",
+      "type": "series",
+      "year": 2026,
+      "status": "airing",
+      "detail_url": "https://witanime.onl/anime/hanaori-san-wa-tensei-shitemo-kenka-ga-shitai/"
+    }
+  ],
+  "latest_episodes": [
+    {
+      "anime": "Bai Ri Cheng Wang",
+      "episode": 9
+    },
+    {
+      "anime": "Touch",
+      "episode": 69
+    },
+    {
+      "anime": "Sora wa Akai Kawa no Hotori",
+      "episode": 3
+    },
+    {
+      "anime": "Touch",
+      "episode": 67
+    },
+    {
+      "anime": "Liar Game",
+      "episode": 16
+    },
+    {
+      "anime": "Touch",
+      "episode": 70
+    },
+    {
+      "anime": "Koukaku Kidoutai (TV)",
+      "episode": 3
+    },
+    {
+      "anime": "Touch",
+      "episode": 68
+    },
+    {
+      "anime": "Mujikaku Seijo wa Kyou mo Muishiki ni Chikara wo Tare Nagasu",
+      "episode": 4
+    },
+    {
+      "anime": "Tefuda ga Oome no Victoria",
+      "episode": 3
+    },
+    {
+      "anime": "Touch",
+      "episode": 66
+    },
+    {
+      "anime": "Touch",
+      "episode": 65
+    }
+  ],
+  "verification": {
+    "arabic_subtitles": "unknown",
+    "arabic_dubbing": "unknown",
+    "playback_urls": "not_collected",
+    "rights_to_redistribute": "not_established"
+  }
+}
