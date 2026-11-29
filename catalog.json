@@ -201,7 +201,10 @@
       "source_page_url": "https://www.imdb.com/title/tt4320258/",
       "stream_url": null,
       "stream_authorized": false,
-      "last_verified": null
+      "last_verified": null,
+      "wikidata_id": "Q18338011",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q18338011",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "the-protector-2018",
