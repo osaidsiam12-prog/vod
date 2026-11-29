@@ -14,6 +14,7 @@
 - `sources.json`: سجل مصادر البيانات وشروط استخدامها.
 - `anime_discovery.json`: لقطة اكتشاف للأنميات والحلقات العامة من WitAnime؛ ليست قائمة تشغيل ولا تثبت توفر ترجمة/دبلجة أو حقوق إعادة النشر.
 - `CONTRIBUTING_AR.md`: دليل عربي لإضافة الأعمال والمصادر والقوائم.
+- `scripts/sync_witanime.py`: تحديث يومي لصفحات الأنمي والحلقات العامة من WitAnime، مع احترام robots.txt وعدم جمع روابط المشغلات.
 - `scripts/validate_library.py`: فحص التنسيق والروابط.
 - `.github/workflows/daily-check.yml`: تشغيل يومي وفحص عند كل تحديث.
 
