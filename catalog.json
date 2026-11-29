@@ -1,5 +1,333 @@
 {
   "schema_version": 2,
-  "updated_at": null,
-  "items": []
+  "updated_at": "2026-11-29",
+  "items": [
+    {
+      "id": "theeb-2014",
+      "title": "ذيب",
+      "original_title": "Theeb",
+      "type": "movie",
+      "year": 2014,
+      "genres": [
+        "دراما",
+        "مغامرة",
+        "تشويق"
+      ],
+      "country": [
+        "الأردن",
+        "قطر",
+        "الإمارات",
+        "المملكة المتحدة"
+      ],
+      "audio_language": [
+        "ar"
+      ],
+      "subtitle_language": [
+        "en"
+      ],
+      "subtitle_status": "verified",
+      "poster": null,
+      "synopsis": "فتى بدوي يرافق أخاه الأكبر في رحلة محفوفة بالمخاطر عبر الصحراء خلال الحرب العالمية الأولى.",
+      "source_name": "Film Movement",
+      "source_page_url": "https://filmmovement.com/theeb",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": "2026-11-29"
+    },
+    {
+      "id": "capernaum-2018",
+      "title": "كفرناحوم",
+      "original_title": "Capernaum",
+      "type": "movie",
+      "year": 2018,
+      "genres": [
+        "دراما"
+      ],
+      "country": [
+        "لبنان"
+      ],
+      "audio_language": [
+        "ar"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "دراما اجتماعية تتبع طفلاً يواجه ظروفاً قاسية ويحاول تغيير مصيره.",
+      "source_name": "IMDb",
+      "source_page_url": "https://www.imdb.com/title/tt8267604/",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
+      "id": "farha-2021",
+      "title": "فرحة",
+      "original_title": "Farha",
+      "type": "movie",
+      "year": 2021,
+      "genres": [
+        "دراما",
+        "تاريخي"
+      ],
+      "country": [
+        "الأردن",
+        "فلسطين"
+      ],
+      "audio_language": [
+        "ar"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "فتاة فلسطينية تحاول النجاة وسط أحداث عام 1948 بعد أن تُحبس في مخزن.",
+      "source_name": "IMDb",
+      "source_page_url": "https://www.imdb.com/title/tt115의",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
+      "id": "inception-2010",
+      "title": "استهلال",
+      "original_title": "Inception",
+      "type": "movie",
+      "year": 2010,
+      "genres": [
+        "خيال علمي",
+        "أكشن",
+        "تشويق"
+      ],
+      "country": [
+        "الولايات المتحدة"
+      ],
+      "audio_language": [
+        "en"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "لص محترف يتسلل إلى أحلام الآخرين، وتُسند إليه مهمة زرع فكرة داخل عقل هدفه.",
+      "source_name": "IMDb",
+      "source_page_url": "https://www.imdb.com/title/tt1375666/",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
+      "id": "interstellar-2014",
+      "title": "بين النجوم",
+      "original_title": "Interstellar",
+      "type": "movie",
+      "year": 2014,
+      "genres": [
+        "خيال علمي",
+        "دراما",
+        "مغامرة"
+      ],
+      "country": [
+        "الولايات المتحدة",
+        "المملكة المتحدة"
+      ],
+      "audio_language": [
+        "en"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "رحلة فضائية للبحث عن موطن جديد للبشرية مع اختبار الزمن والعائلة.",
+      "source_name": "IMDb",
+      "source_page_url": "https://www.imdb.com/title/tt0816692/",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
+      "id": "parasite-2019",
+      "title": "طفيلي",
+      "original_title": "Parasite",
+      "type": "movie",
+      "year": 2019,
+      "genres": [
+        "دراما",
+        "تشويق"
+      ],
+      "country": [
+        "كوريا الجنوبية"
+      ],
+      "audio_language": [
+        "ko"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "تتقاطع حياة عائلتين من طبقتين اجتماعيتين مختلفتين في أحداث تتصاعد بصورة غير متوقعة.",
+      "source_name": "IMDb",
+      "source_page_url": "https://www.imdb.com/title/tt6751668/",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
+      "id": "dirilis-ertugrul-2014",
+      "title": "قيامة أرطغرل",
+      "original_title": "Diriliş: Ertuğrul",
+      "type": "series",
+      "year": 2014,
+      "genres": [
+        "تاريخي",
+        "دراما",
+        "مغامرة"
+      ],
+      "country": [
+        "تركيا"
+      ],
+      "audio_language": [
+        "tr"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "مسلسل تاريخي درامي يتناول صراعات قبيلة الكايي في القرن الثالث عشر.",
+      "source_name": "IMDb",
+      "source_page_url": "https://www.imdb.com/title/tt4320258/",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
+      "id": "the-protector-2018",
+      "title": "الحامي",
+      "original_title": "The Protector",
+      "type": "series",
+      "year": 2018,
+      "genres": [
+        "فانتازيا",
+        "أكشن",
+        "دراما"
+      ],
+      "country": [
+        "تركيا"
+      ],
+      "audio_language": [
+        "tr"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "شاب من إسطنبول يكتشف ارتباطه بجماعة سرية ومهمة لحماية المدينة.",
+      "source_name": "Netflix",
+      "source_page_url": "https://www.netflix.com/title/80189829",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
+      "id": "ethos-2020",
+      "title": "حكايات من إسطنبول",
+      "original_title": "Bir Başkadır",
+      "type": "series",
+      "year": 2020,
+      "genres": [
+        "دراما"
+      ],
+      "country": [
+        "تركيا"
+      ],
+      "audio_language": [
+        "tr"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "تتقاطع حكايات أشخاص من خلفيات اجتماعية وثقافية مختلفة في إسطنبول.",
+      "source_name": "Netflix",
+      "source_page_url": "https://www.netflix.com/title/81106900",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
+      "id": "naruto-2002",
+      "title": "ناروتو",
+      "original_title": "NARUTO",
+      "type": "series",
+      "year": 2002,
+      "genres": [
+        "أنمي",
+        "أكشن",
+        "مغامرة"
+      ],
+      "country": [
+        "اليابان"
+      ],
+      "audio_language": [
+        "ja"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "نينجا شاب يسعى إلى الاعتراف به وتحقيق حلمه بأن يصبح قائد قريته.",
+      "source_name": "IMDb",
+      "source_page_url": "https://www.imdb.com/title/tt0409591/",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
+      "id": "death-note-2006",
+      "title": "مذكرة الموت",
+      "original_title": "Death Note",
+      "type": "series",
+      "year": 2006,
+      "genres": [
+        "أنمي",
+        "غموض",
+        "جريمة",
+        "فانتازيا"
+      ],
+      "country": [
+        "اليابان"
+      ],
+      "audio_language": [
+        "ja"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "طالب يعثر على دفتر خارق يمنحه القدرة على قتل من يُكتب اسمه فيه، فتبدأ مواجهة عقلية.",
+      "source_name": "IMDb",
+      "source_page_url": "https://www.imdb.com/title/tt0877057/",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
+      "id": "fullmetal-alchemist-brotherhood-2009",
+      "title": "الخيميائي الفولاذي: الأخوة",
+      "original_title": "Fullmetal Alchemist: Brotherhood",
+      "type": "series",
+      "year": 2009,
+      "genres": [
+        "أنمي",
+        "أكشن",
+        "مغامرة",
+        "فانتازيا"
+      ],
+      "country": [
+        "اليابان"
+      ],
+      "audio_language": [
+        "ja"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "أخوان يستخدمان الخيمياء في رحلة للبحث عن وسيلة لاستعادة ما فقداه.",
+      "source_name": "IMDb",
+      "source_page_url": "https://www.imdb.com/title/tt1355642/",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    }
+  ]
 }
