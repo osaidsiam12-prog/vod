@@ -2,164 +2,173 @@
   "schema_version": 1,
   "source_id": "witanime-onl",
   "source_homepage": "https://witanime.onl/",
-  "observed_at": "2026-11-29",
+  "observed_at": "2026-11-29T17:20:53+00:00",
   "purpose": "metadata_discovery_only",
-  "disclaimer": "لقطة من قوائم الصفحة الرئيسية الظاهرة عند الفحص؛ ليست استخراجاً شاملاً للموقع. حالات العرض والنشر من الموقع كما ظهرت وقت الفحص وقد تتغير. لا تتضمن روابط تشغيل أو مشغلات. الترجمة والدبلجة العربية غير مؤكدة ما لم يُذكر تحقق مستقل.",
+  "disclaimer": "Public metadata and detail-page links only. No player or video URLs. Subtitle, dubbing, and redistribution rights are not inferred.",
   "latest_anime": [
     {
-      "title": "Shiguang Dailiren III",
-      "type": "ONA",
-      "year": 2026,
-      "status": "upcoming",
-      "detail_url": "https://witanime.onl/anime/shiguang-dailiren-iii/"
+      "title": "قائمة الانمي",
+      "detail_url": "https://witanime.onl/anime/",
+      "source_status": "listed"
     },
     {
-      "title": "Durarara!!",
-      "type": "series",
-      "year": 2010,
-      "status": "completed",
-      "detail_url": "https://witanime.onl/anime/durarara/"
+      "title": "أونا 2026",
+      "detail_url": "https://witanime.onl/anime/shiguang-dailiren-iii/",
+      "source_status": "listed"
     },
     {
-      "title": "Boku no Hero Academia: I Am a Hero Too",
-      "type": "ONA",
-      "year": 2026,
-      "status": "upcoming",
-      "detail_url": null
+      "title": "مسلسل 2010",
+      "detail_url": "https://witanime.onl/anime/durarara/",
+      "source_status": "listed"
     },
     {
-      "title": "Banana Fish",
-      "type": "series",
-      "year": 2018,
-      "status": "completed",
-      "detail_url": null
+      "title": "أونا 2026",
+      "detail_url": "https://witanime.onl/anime/boku-no-hero-academia-i-am-a-hero-too/",
+      "source_status": "listed"
     },
     {
-      "title": "Bleach: Sennen Kessen-hen - Kashin-tan",
-      "type": "series",
-      "year": 2026,
-      "status": "airing",
-      "detail_url": "https://witanime.onl/anime/bleach-sennen-kessen-hen-kashin-tan/"
+      "title": "مسلسل 2018",
+      "detail_url": "https://witanime.onl/anime/banana-fish/",
+      "source_status": "listed"
     },
     {
-      "title": "Heroine? Seijo? Iie, All Works Maid desu (Hokori)",
-      "type": "anime",
-      "year": 2026,
-      "status": "listed",
-      "detail_url": null
+      "title": "مسلسل 2026",
+      "detail_url": "https://witanime.onl/anime/bleach-sennen-kessen-hen-kashin-tan/",
+      "source_status": "listed"
     },
     {
-      "title": "Nige Jouzu no Wakagimi 2nd Season",
-      "type": "series",
-      "year": 2026,
-      "status": "airing",
-      "detail_url": "https://witanime.onl/anime/nige-jouzu-no-wakagimi-2nd-season/"
+      "title": "2026",
+      "detail_url": "https://witanime.onl/anime/%d8%a7%d9%86%d9%85%d9%8a-heroine-seijo-iie-all-works-maid-desu-hokori-%d9%85%d8%aa%d8%b1%d8%ac%d9%85/",
+      "source_status": "listed"
+    },
+    {
+      "title": "مسلسل 2026",
+      "detail_url": "https://witanime.onl/anime/nige-jouzu-no-wakagimi-2nd-season/",
+      "source_status": "listed"
     },
     {
       "title": "Touch",
-      "type": "series",
-      "year": 1985,
-      "status": "completed",
-      "detail_url": "https://witanime.onl/anime/touch/"
+      "detail_url": "https://witanime.onl/anime/touch/",
+      "source_status": "listed"
     },
     {
-      "title": "Shibou Yuugi de Meshi wo Kuu. 44: Cloudy Beach",
-      "type": "film",
-      "year": 2026,
-      "status": "completed",
-      "detail_url": "https://witanime.onl/anime/shibou-yuugi-de-meshi-wo-kuu-44-cloudy-beach/"
+      "title": "فيلم 2026",
+      "detail_url": "https://witanime.onl/anime/shibou-yuugi-de-meshi-wo-kuu-44-cloudy-beach/",
+      "source_status": "listed"
     },
     {
-      "title": "Kyousou Giga (TV)",
-      "type": "series",
-      "year": 2013,
-      "status": "completed",
-      "detail_url": null
+      "title": "مسلسل 2013",
+      "detail_url": "https://witanime.onl/anime/kyousou-giga-tv/",
+      "source_status": "listed"
     },
     {
-      "title": "Akuyaku Reijou Tensei Ojisan",
-      "type": "series",
-      "year": 2025,
-      "status": "completed",
-      "detail_url": null
+      "title": "مسلسل 2025",
+      "detail_url": "https://witanime.onl/anime/akuyaku-reijou-tensei-ojisan/",
+      "source_status": "listed"
     },
     {
-      "title": "Futsutsuka na Akujo dewa Gozaimasu ga: Suuguu Chouso Torikae Den",
-      "type": "series",
-      "year": 2026,
-      "status": "upcoming",
-      "detail_url": null
+      "title": "مسلسل 2026",
+      "detail_url": "https://witanime.onl/anime/futsutsuka-na-akujo-dewa-gozaimasu-ga-suuguu-chouso-torikae-den/",
+      "source_status": "listed"
     },
     {
-      "title": "FLCL: Grunge",
-      "type": "series",
-      "year": 2023,
-      "status": "completed",
-      "detail_url": null
+      "title": "مسلسل 2023",
+      "detail_url": "https://witanime.onl/anime/flcl-grunge/",
+      "source_status": "listed"
     },
     {
-      "title": "Oni no Hanayome",
-      "type": "series",
-      "year": 2026,
-      "status": "airing",
-      "detail_url": "https://witanime.onl/anime/oni-no-hanayome/"
+      "title": "مسلسل 2026",
+      "detail_url": "https://witanime.onl/anime/oni-no-hanayome/",
+      "source_status": "listed"
     },
     {
-      "title": "Hanaori-san wa Tensei shitemo Kenka ga Shitai",
-      "type": "series",
-      "year": 2026,
-      "status": "airing",
-      "detail_url": "https://witanime.onl/anime/hanaori-san-wa-tensei-shitemo-kenka-ga-shitai/"
+      "title": "مسلسل 2026",
+      "detail_url": "https://witanime.onl/anime/hanaori-san-wa-tensei-shitemo-kenka-ga-shitai/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Bai Ri Cheng Wang",
+      "detail_url": "https://witanime.onl/anime/bai-ri-cheng-wang/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Sora wa Akai Kawa no Hotori",
+      "detail_url": "https://witanime.onl/anime/sora-wa-akai-kawa-no-hotori/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Liar Game",
+      "detail_url": "https://witanime.onl/anime/liar-game/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Koukaku Kidoutai (TV)",
+      "detail_url": "https://witanime.onl/anime/koukaku-kidoutai-tv/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Mujikaku Seijo wa Kyou mo Muishiki ni Chikara wo Tare Nagasu",
+      "detail_url": "https://witanime.onl/anime/mujikaku-seijo-wa-kyou-mo-muishiki-ni-chikara-wo-tare-nagasu/",
+      "source_status": "listed"
+    },
+    {
+      "title": "Tefuda ga Oome no Victoria",
+      "detail_url": "https://witanime.onl/anime/tefuda-ga-oome-no-victoria/",
+      "source_status": "listed"
     }
   ],
   "latest_episodes": [
     {
-      "anime": "Bai Ri Cheng Wang",
-      "episode": 9
+      "title": "قائمة الحلقات",
+      "detail_url": "https://witanime.onl/episode/"
     },
     {
-      "anime": "Touch",
-      "episode": 69
+      "title": "الحلقة 9",
+      "detail_url": "https://witanime.onl/episode/bai-ri-cheng-wang-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-9-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     },
     {
-      "anime": "Sora wa Akai Kawa no Hotori",
-      "episode": 3
+      "title": "الحلقة 69",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-69-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     },
     {
-      "anime": "Touch",
-      "episode": 67
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/sora-wa-akai-kawa-no-hotori-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     },
     {
-      "anime": "Liar Game",
-      "episode": 16
+      "title": "الحلقة 67",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-67-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     },
     {
-      "anime": "Touch",
-      "episode": 70
+      "title": "الحلقة 16",
+      "detail_url": "https://witanime.onl/episode/liar-game-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-16-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     },
     {
-      "anime": "Koukaku Kidoutai (TV)",
-      "episode": 3
+      "title": "الحلقة 70",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-70-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     },
     {
-      "anime": "Touch",
-      "episode": 68
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/koukaku-kidoutai-tv-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     },
     {
-      "anime": "Mujikaku Seijo wa Kyou mo Muishiki ni Chikara wo Tare Nagasu",
-      "episode": 4
+      "title": "الحلقة 68",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-68-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     },
     {
-      "anime": "Tefuda ga Oome no Victoria",
-      "episode": 3
+      "title": "الحلقة 4",
+      "detail_url": "https://witanime.onl/episode/mujikaku-seijo-wa-kyou-mo-muishiki-ni-chikara-wo-tare-nagasu-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-4-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     },
     {
-      "anime": "Touch",
-      "episode": 66
+      "title": "الحلقة 3",
+      "detail_url": "https://witanime.onl/episode/tefuda-ga-oome-no-victoria-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-3-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     },
     {
-      "anime": "Touch",
-      "episode": 65
+      "title": "الحلقة 66",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-66-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
+    },
+    {
+      "title": "الحلقة 65",
+      "detail_url": "https://witanime.onl/episode/touch-%d8%a7%d9%84%d8%ad%d9%84%d9%82%d8%a9-65-%d9%85%d8%aa%d8%b1%d8%ac%d9%85%d8%a9/"
     }
   ],
   "verification": {

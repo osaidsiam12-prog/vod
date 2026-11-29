@@ -558,7 +558,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-29",
-      "availability_status": "metadata_only"
+      "availability_status": "metadata_only",
+      "wikidata_id": "Q137794773",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q137794773",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "twelve-twelve-twelve-2026",
@@ -583,7 +586,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-29",
-      "availability_status": "metadata_only"
+      "availability_status": "metadata_only",
+      "wikidata_id": "Q134719215",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q134719215",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "the-altruists-2026",
@@ -658,7 +664,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-29",
-      "availability_status": "metadata_only"
+      "availability_status": "metadata_only",
+      "wikidata_id": "Q118215862",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q118215862",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "the-gilded-age-s4-2026",
