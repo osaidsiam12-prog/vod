@@ -3,6 +3,10 @@ name: Daily VOD metadata sync and validation
 on:
   push:
     branches: [main]
+    # Do not start another sync when the workflow itself only updates snapshots.
+    paths-ignore:
+      - "catalog.json"
+      - "anime_discovery.json"
   pull_request:
     branches: [main]
   schedule:
@@ -11,6 +15,11 @@ on:
 
 permissions:
   contents: write
+
+# Serialize sync jobs so two runs cannot race while committing to main.
+concurrency:
+  group: vod-metadata-sync-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   sync-and-validate:
@@ -41,6 +50,7 @@ jobs:
           if ! git diff --quiet -- catalog.json anime_discovery.json; then
             git add catalog.json anime_discovery.json
             git commit -m "chore: sync verified catalog and anime metadata"
+            git pull --rebase origin main
             git push
           else
             echo "No catalog metadata changes."
