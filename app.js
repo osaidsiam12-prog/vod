@@ -136,7 +136,7 @@
   async function loadCatalogData() {
     const cloud = window.RIWAQ_CLOUD || {};
     if (cloud.supabaseUrl && cloud.supabaseAnonKey) {
-      const endpoint = cloud.supabaseUrl.replace(/\\/$/, "") + "/rest/v1/published_catalog?select=data";
+      const endpoint = cloud.supabaseUrl.replace(/\/$/, "") + "/rest/v1/published_catalog?select=data";
       const response = await fetch(endpoint, {cache:"no-store", headers:{
         apikey:cloud.supabaseAnonKey,
         Authorization:"Bearer " + cloud.supabaseAnonKey
@@ -168,7 +168,7 @@
         result = {items:data.items, source:"fallback"};
       }
       items = result.items.filter(x=>x && typeof x.id==="string" && typeof x.title==="string");
-      suggestions.innerHTML = [...new Set(items.flatMap(x=>[x.title,x.original_title]).filter(Boolean))].map(value=>"<option value=\\""+safe(value)+"\\">").join("");
+      suggestions.innerHTML = [...new Set(items.flatMap(x=>[x.title,x.original_title]).filter(Boolean))].map(value=>"<option value=\""+safe(value)+"\">").join("");
       status.textContent = result.source === "cloud" ? "المكتبة متصلة بالسحابة" : "المكتبة متصلة";
       notice.hidden = false;
       notice.textContent = "تنبيه: ظهور العمل في المكتبة لا يعني توفر بث. روابط التشغيل لا تظهر إلا إذا كان stream_authorized = true.";
