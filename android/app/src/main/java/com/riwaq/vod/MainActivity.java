@@ -813,6 +813,12 @@ public final class MainActivity extends AppCompatActivity {
         button.setTextSize(14);
         button.setAllCaps(false);
         button.setFocusable(true);
+        button.setBackground(filterBackground(false));
+        button.setOnFocusChangeListener((v, focused) -> {
+            button.setBackground(filterBackground(focused));
+            button.animate().scaleX(focused ? 1.025f : 1f)
+                .scaleY(focused ? 1.025f : 1f).setDuration(100).start();
+        });
         return button;
     }
 
