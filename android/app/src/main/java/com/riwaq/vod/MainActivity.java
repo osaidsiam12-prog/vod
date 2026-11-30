@@ -78,6 +78,12 @@ public final class MainActivity extends AppCompatActivity {
     private String lastSearchQuery = "";
     private ExoPlayer player;
     private PlayerView playerView;
+    private final Runnable progressSaver = new Runnable() {
+        @Override public void run() {
+            savePlaybackProgress();
+            if (player != null && player.isPlaying()) main.postDelayed(this, 5000);
+        }
+    };
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -212,6 +218,7 @@ public final class MainActivity extends AppCompatActivity {
         addNavItem(navigation, "الأنمي", "anime");
         addNavItem(navigation, "الحلقات", "episode");
         addNavItem(navigation, "قائمتي", "favorites");
+        addNavItem(navigation, "تابع المشاهدة", "continue");
 
         status = body("");
         content.addView(status, matchWrap());
@@ -411,6 +418,20 @@ public final class MainActivity extends AppCompatActivity {
             }
             status.setText("نتائج البحث: " + shown);
             if (shown == 0) results.addView(body("لا توجد نتائج مطابقة."), matchWrap());
+            return;
+        }
+
+        if ("continue".equals(activeFilter)) {
+            List<JSONObject> savedItems = getContinueWatchingItems();
+            for (JSONObject item : savedItems) {
+                long position = playbackPrefs().getLong("position_ms_" + item.optString("id", ""), 0L);
+                long duration = playbackPrefs().getLong("duration_ms_" + item.optString("id", ""), 0L);
+                results.addView(itemCard(item), matchWrap());
+                results.addView(body("متابعة من " + formatPlaybackTime(position) +
+                    (duration > 0 ? " من " + formatPlaybackTime(duration) : "")), matchWrap());
+            }
+            status.setText("تابع المشاهدة: " + savedItems.size() + " عنصر");
+            if (savedItems.isEmpty()) results.addView(body("ستظهر هنا الأعمال التي بدأت تشغيلها ويمكن استكمالها لاحقًا."), matchWrap());
             return;
         }
 
@@ -815,7 +836,8 @@ public final class MainActivity extends AppCompatActivity {
 
         if ("series".equals(type)) addSeriesEpisodes(details, item);
 
-        Button play = actionButton(playable ? "تشغيل الآن  ▶" : "معلومات العمل — لا يتوفر تشغيل معتمد");
+        long savedPosition = playbackPrefs().getLong("position_ms_" + item.optString("id", ""), 0L);
+        Button play = actionButton(playable ? (savedPosition > 0 ? "متابعة المشاهدة  ▶" : "تشغيل الآن  ▶") : "معلومات العمل — لا يتوفر تشغيل معتمد");
         play.setEnabled(playable);
         LinearLayout.LayoutParams playParams = matchWrap();
         playParams.topMargin = dp(16);
@@ -952,8 +974,55 @@ public final class MainActivity extends AppCompatActivity {
         }
     }
 
+    private android.content.SharedPreferences playbackPrefs() {
+        return getSharedPreferences("riwaq_playback", MODE_PRIVATE);
+    }
+
+    private List<JSONObject> getContinueWatchingItems() {
+        List<JSONObject> saved = new ArrayList<>();
+        for (JSONObject item : allItems) {
+            String id = item.optString("id", "").trim();
+            if (id.isEmpty() || !item.optBoolean("stream_authorized", false) ||
+                    !isDirectHttpUrl(item.optString("stream_url", ""))) continue;
+            long position = playbackPrefs().getLong("position_ms_" + id, 0L);
+            long duration = playbackPrefs().getLong("duration_ms_" + id, 0L);
+            if (position > 0 && (duration <= 0 || position < duration)) saved.add(item);
+        }
+        Collections.sort(saved, (a, b) -> Long.compare(
+            playbackPrefs().getLong("updated_ms_" + b.optString("id", ""), 0L),
+            playbackPrefs().getLong("updated_ms_" + a.optString("id", ""), 0L)));
+        return saved;
+    }
+
+    private String formatPlaybackTime(long millis) {
+        long seconds = Math.max(0, millis / 1000);
+        return String.format(Locale.getDefault(), "%02d:%02d", seconds / 60, seconds % 60);
+    }
+
+    private void savePlaybackProgress() {
+        if (player == null || selectedItem == null || !player.isCurrentMediaItemSeekable()) return;
+        String id = selectedItem.optString("id", "").trim();
+        if (id.isEmpty() || !selectedItem.optBoolean("stream_authorized", false) ||
+                !isDirectHttpUrl(selectedItem.optString("stream_url", "")) ||
+                player.getPlaybackState() != Player.STATE_READY) return;
+        long position = player.getCurrentPosition();
+        long duration = player.getDuration();
+        if (position <= 0 || duration <= 0 || position >= duration) return;
+        playbackPrefs().edit().putLong("position_ms_" + id, position)
+            .putLong("duration_ms_" + id, duration)
+            .putLong("updated_ms_" + id, System.currentTimeMillis()).apply();
+    }
+
+    private void clearPlaybackProgress() {
+        if (selectedItem == null) return;
+        String id = selectedItem.optString("id", "").trim();
+        if (!id.isEmpty()) playbackPrefs().edit().remove("position_ms_" + id)
+            .remove("duration_ms_" + id).remove("updated_ms_" + id).apply();
+    }
+
     private void play(String raw) {
-        if (!isDirectHttpUrl(raw)) {
+        if (!isDirectHttpUrl(raw) || selectedItem == null ||
+                !selectedItem.optBoolean("stream_authorized", false)) {
             Toast.makeText(this, "رابط التشغيل غير صالح أو غير معتمد", Toast.LENGTH_LONG).show();
             return;
         }
@@ -968,6 +1037,16 @@ public final class MainActivity extends AppCompatActivity {
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_BUFFERING) Toast.makeText(MainActivity.this, "جارٍ تحميل الفيديو…", Toast.LENGTH_SHORT).show();
+                if (state == Player.STATE_READY) {
+                    long resumeAt = playbackPrefs().getLong("position_ms_" + selectedItem.optString("id", ""), 0L);
+                    if (resumeAt > 0 && player.getCurrentPosition() == 0) player.seekTo(resumeAt);
+                    main.removeCallbacks(progressSaver);
+                    main.postDelayed(progressSaver, 5000);
+                }
+                if (state == Player.STATE_ENDED) {
+                    main.removeCallbacks(progressSaver);
+                    clearPlaybackProgress();
+                }
                 if (state == Player.STATE_READY && !countedPlay[0] && selectedItem != null) {
                     countedPlay[0] = true;
                     String itemId = selectedItem.optString("id", "");
@@ -975,6 +1054,15 @@ public final class MainActivity extends AppCompatActivity {
                         android.content.SharedPreferences prefs = getSharedPreferences("riwaq_usage", MODE_PRIVATE);
                         prefs.edit().putInt("play_count_" + itemId, prefs.getInt("play_count_" + itemId, 0) + 1).apply();
                     }
+                }
+            }
+            @Override public void onIsPlayingChanged(boolean isPlaying) {
+                if (isPlaying) {
+                    main.removeCallbacks(progressSaver);
+                    main.postDelayed(progressSaver, 5000);
+                } else {
+                    main.removeCallbacks(progressSaver);
+                    savePlaybackProgress();
                 }
             }
             @Override public void onPlayerError(PlaybackException error) {
@@ -1085,6 +1173,8 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void releasePlayer() {
+        main.removeCallbacks(progressSaver);
+        savePlaybackProgress();
         if (player != null) {
             if (playerView != null) playerView.setPlayer(null);
             player.release();
