@@ -95,26 +95,32 @@ public final class MainActivity extends AppCompatActivity {
     private void loadCatalog() {
         showLoading();
         io.execute(() -> {
-            HttpURLConnection connection = null;
             try {
-                connection = (HttpURLConnection) new URL(CATALOG_URL).openConnection();
-                connection.setRequestMethod("GET");
-                connection.setConnectTimeout(15000);
-                connection.setReadTimeout(20000);
-                connection.setRequestProperty("Accept", "application/json");
-                int code = connection.getResponseCode();
-                if (code != HttpURLConnection.HTTP_OK) throw new IllegalStateException("HTTP " + code);
-                StringBuilder body = new StringBuilder();
-                try (InputStream input = connection.getInputStream();
-                     BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) body.append(line);
+                boolean cloudConfigured = !BuildConfig.SUPABASE_URL.isEmpty()
+                    && !BuildConfig.SUPABASE_ANON_KEY.isEmpty();
+                JSONArray items = null;
+                if (cloudConfigured) {
+                    try {
+                        String endpoint = BuildConfig.SUPABASE_URL.replaceAll("/+$", "")
+                            + "/rest/v1/published_catalog?select=data";
+                        JSONArray rows = new JSONArray(fetchCatalogPayload(endpoint, true));
+                        items = new JSONArray();
+                        for (int i = 0; i < rows.length(); i++) {
+                            JSONObject row = rows.optJSONObject(i);
+                            JSONObject data = row == null ? null : row.optJSONObject("data");
+                            if (data != null) items.put(data);
+                        }
+                    } catch (Exception cloudError) {
+                        android.util.Log.w("RiwaqCloud", "Supabase catalog unavailable; using static fallback", cloudError);
+                    }
                 }
-                JSONObject document = new JSONObject(body.toString());
-                if (document.optInt("schema_version", -1) != 2) {
-                    throw new IllegalStateException("إصدار بنية الكتالوج غير مدعوم");
+                if (items == null) {
+                    JSONObject document = new JSONObject(fetchCatalogPayload(CATALOG_URL, false));
+                    if (document.optInt("schema_version", -1) != 2) {
+                        throw new IllegalStateException("إصدار بنية الكتالوج غير مدعوم");
+                    }
+                    items = document.optJSONArray("items");
                 }
-                JSONArray items = document.optJSONArray("items");
                 if (items == null) throw new IllegalStateException("قائمة المحتوى غير موجودة");
                 List<JSONObject> parsed = new ArrayList<>();
                 for (int i = 0; i < items.length(); i++) {
@@ -129,10 +135,34 @@ public final class MainActivity extends AppCompatActivity {
             } catch (Exception error) {
                 String message = error.getMessage() == null ? "تعذر تحميل المكتبة" : error.getMessage();
                 main.post(() -> showLoadError(message));
-            } finally {
-                if (connection != null) connection.disconnect();
             }
         });
+    }
+
+    private String fetchCatalogPayload(String targetUrl, boolean supabase) throws Exception {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(targetUrl).openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(20000);
+            connection.setRequestProperty("Accept", "application/json");
+            if (supabase) {
+                connection.setRequestProperty("apikey", BuildConfig.SUPABASE_ANON_KEY);
+                connection.setRequestProperty("Authorization", "Bearer " + BuildConfig.SUPABASE_ANON_KEY);
+            }
+            int code = connection.getResponseCode();
+            if (code != HttpURLConnection.HTTP_OK) throw new IllegalStateException("HTTP " + code);
+            StringBuilder body = new StringBuilder();
+            try (InputStream input = connection.getInputStream();
+                 BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) body.append(line);
+            }
+            return body.toString();
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
     }
 
     private void showLoading() {
