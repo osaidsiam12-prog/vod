@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "items": [
     {
       "id": "theeb-2014",
@@ -902,6 +902,64 @@
       "last_verified": null,
       "availability_status": "external_file_link_unverified",
       "series_id": "black-clover-2017"
+    },
+    {
+      "id": "solo-leveling-2024",
+      "title": "سولو ليفلينغ",
+      "original_title": "Solo Leveling",
+      "type": "series",
+      "year": 2024,
+      "genres": [
+        "أنمي",
+        "أكشن",
+        "مغامرة",
+        "فانتازيا"
+      ],
+      "country": [
+        "اليابان"
+      ],
+      "audio_language": [
+        "ja"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "سونغ جين وو، أضعف الصيادين رتبةً، يحصل على قدرة غامضة تتيح له التطور ورفع مستواه وحده بعد نجاته من زنزانة خطيرة.",
+      "source_name": "Apple TV / Google Play",
+      "source_page_url": "https://tv.apple.com/us/show/solo-leveling/umc.cmc.66t98tdnqsu8u1bzn55v2eez9",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": "2026-11-30",
+      "metadata_provider": "Apple TV / Google Play"
+    },
+    {
+      "id": "solo-leveling-episode-unidentified",
+      "title": "حلقة مضافة — رقم غير محدد",
+      "original_title": "Solo Leveling",
+      "type": "episode",
+      "year": 2024,
+      "genres": [
+        "أنمي",
+        "أكشن",
+        "مغامرة",
+        "فانتازيا"
+      ],
+      "country": [
+        "اليابان"
+      ],
+      "audio_language": [
+        "ja"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "أُضيف سجل الحلقة بناءً على رابط HLS الذي قدمه المستخدم؛ لم يتحدد رقم الموسم أو الحلقة من الرابط وحده.",
+      "source_name": "رابط HLS مؤقت مقدم من المستخدم",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": "2026-11-30",
+      "availability_status": "signed_stream_url_not_saved",
+      "series_id": "solo-leveling-2024"
     }
   ]
 }
