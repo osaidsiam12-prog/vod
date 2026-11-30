@@ -1,0 +1,79 @@
+(() => {
+  const CATALOG_URL = "catalog.json";
+  const grid = document.getElementById("grid");
+  const search = document.getElementById("search");
+  const status = document.getElementById("library-status");
+  const count = document.getElementById("result-count");
+  const notice = document.getElementById("notice");
+  const dialog = document.getElementById("details");
+  const detail = document.getElementById("detail-content");
+  let items = [];
+  let filter = "all";
+  const labels = {movie:"فيلم",series:"مسلسل",episode:"حلقة"};
+  const icons = {movie:"✧",series:"◈",episode:"▶"};
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const list = value => Array.isArray(value) ? value.join("، ") : (value || "");
+  const authorizedUrl = item => {
+    if (item.stream_authorized !== true || typeof item.stream_url !== "string") return "";
+    try { const u = new URL(item.stream_url); return ["https:","http:"].includes(u.protocol) ? u.href : ""; } catch { return ""; }
+  };
+  function render() {
+    const q = search.value.trim().toLocaleLowerCase("ar");
+    const shown = items.filter(x => (filter === "all" || x.type === filter) &&
+      [x.title,x.original_title,list(x.genres),list(x.country)].join(" ").toLocaleLowerCase("ar").includes(q));
+    count.textContent = shown.length + " عمل";
+    if (!shown.length) { grid.innerHTML = '<div class="empty">لا توجد نتائج مطابقة. جرّب كلمة بحث أخرى.</div>'; return; }
+    grid.innerHTML = shown.map(x => {
+      const ready = !!authorizedUrl(x);
+      return '<article class="item" tabindex="0" role="button" data-id="'+safe(x.id)+'" aria-label="تفاصيل '+safe(x.title)+'">'+
+        '<div class="poster"><span class="poster-type">'+(labels[x.type]||"عمل")+'</span><span class="poster-symbol">'+(icons[x.type]||"✧")+'</span></div>'+
+        '<div class="item-body"><h3 class="item-title">'+safe(x.title)+'</h3><div class="item-meta"><span>'+(x.year||"—")+'</span><span>'+safe(list(x.genres).split("، ").slice(0,2).join(" • "))+'</span></div>'+
+        '<div class="item-foot"><span class="status '+(ready?"ready":"pending")+'">'+(ready?"● متاح للتشغيل":"○ بيانات تعريفية")+'</span><span>التفاصيل ←</span></div></div></article>';
+    }).join("");
+    grid.querySelectorAll(".item").forEach(el => {
+      const open = () => showDetails(el.dataset.id);
+      el.addEventListener("click",open);
+      el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+    });
+  }
+  function showDetails(id) {
+    const x = items.find(v=>v.id===id); if(!x) return;
+    const url = authorizedUrl(x);
+    const source = typeof x.source_page_url==="string" && /^https?:\/\//i.test(x.source_page_url) ? x.source_page_url : "";
+    detail.innerHTML = '<p class="eyebrow">'+safe(labels[x.type]||"عمل")+'</p><h2 class="detail-title">'+safe(x.title)+'</h2>'+
+      '<p class="detail-synopsis">'+safe(x.synopsis||"لا يتوفر ملخص لهذا العمل بعد.")+'</p>'+
+      '<div class="detail-meta">العنوان الأصلي: '+safe(x.original_title||"—")+'<br>السنة: '+safe(x.year||"—")+'<br>التصنيف: '+safe(list(x.genres)||"—")+'<br>البلد: '+safe(list(x.country)||"—")+'<br>الصوت: '+safe(list(x.audio_language)||"غير محدد")+'<br>الترجمة: '+safe(list(x.subtitle_language)||"غير محددة")+'<br>حالة الترجمة: '+safe(x.subtitle_status||"غير معروفة")+'</div>'+
+      (source?'<a class="source-link" href="'+safe(source)+'" target="_blank" rel="noopener noreferrer">صفحة المصدر ↗</a>':"")+
+      (url?'<div class="video-box"><video controls playsinline preload="none" src="'+safe(url)+'"></video><p>هذا الرابط معلّم في الكتالوج على أنه مصرح به. نجاح التشغيل يعتمد على دعم المتصفح والخادم.</p></div>':'<p class="notice">هذا العمل موجود في المكتبة كبيانات تعريفية فقط. لا يوجد حالياً رابط تشغيل مصرح به، لذلك لن نعرض زر مشاهدة وهمياً.</p>');
+    dialog.showModal();
+  }
+  document.getElementById("close-details").addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+  search.addEventListener("input",render);
+  document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{
+    filter=btn.dataset.filter;
+    document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));
+    render();
+  }));
+  async function init() {
+    try {
+      const response = await fetch(CATALOG_URL,{cache:"no-store"});
+      if(!response.ok) throw new Error("HTTP "+response.status);
+      const data = await response.json();
+      if(!data || !Array.isArray(data.items)) throw new Error("صيغة الكتالوج غير صحيحة");
+      items = data.items.filter(x=>x && typeof x.id==="string" && typeof x.title==="string");
+      status.textContent = "المكتبة متصلة";
+      notice.hidden = false;
+      notice.textContent = "تنبيه: ظهور العمل في المكتبة لا يعني توفر بث. روابط التشغيل لا تظهر إلا إذا كان stream_authorized = true.";
+      render();
+    } catch (error) {
+      status.textContent = "تعذر تحميل المكتبة";
+      grid.innerHTML = '<div class="empty">تعذر تحميل catalog.json. افتح الموقع عبر استضافة تدعم HTTPS بدلاً من فتح الملف محلياً.</div>';
+      console.error("Catalog load failed:",error);
+    }
+  }
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  }
+  init();
+})();
