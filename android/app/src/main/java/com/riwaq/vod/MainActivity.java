@@ -35,6 +35,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -53,7 +54,11 @@ public final class MainActivity extends AppCompatActivity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService posterIo = Executors.newFixedThreadPool(3);
-    private final LruCache<String, Bitmap> posterCache = new LruCache<>(24);
+    private final LruCache<String, Bitmap> posterCache = new LruCache<String, Bitmap>(8 * 1024) {
+        @Override protected int sizeOf(String key, Bitmap value) {
+            return Math.max(1, value.getAllocationByteCount() / 1024);
+        }
+    };
     private final List<JSONObject> allItems = new ArrayList<>();
     private LinearLayout root;
     private EditText searchInput;
@@ -476,8 +481,32 @@ public final class MainActivity extends AppCompatActivity {
                 connection.setInstanceFollowRedirects(true);
                 connection.setRequestProperty("User-Agent", "Riwaq-Android/1.0");
                 if (connection.getResponseCode() == HttpURLConnection.HTTP_OK) {
-                    try (InputStream input = connection.getInputStream()) {
-                        bitmap = BitmapFactory.decodeStream(input);
+                    int contentLength = connection.getContentLength();
+                    if (contentLength <= 0 || contentLength <= 8 * 1024 * 1024) {
+                        try (InputStream input = connection.getInputStream();
+                             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+                            byte[] buffer = new byte[8192];
+                            int total = 0;
+                            int count;
+                            while ((count = input.read(buffer)) != -1) {
+                                total += count;
+                                if (total > 8 * 1024 * 1024) break;
+                                output.write(buffer, 0, count);
+                            }
+                            if (total <= 8 * 1024 * 1024 && total > 0) {
+                                byte[] bytes = output.toByteArray();
+                                BitmapFactory.Options bounds = new BitmapFactory.Options();
+                                bounds.inJustDecodeBounds = true;
+                                BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+                                BitmapFactory.Options decode = new BitmapFactory.Options();
+                                decode.inSampleSize = 1;
+                                while (bounds.outWidth / decode.inSampleSize > 720 ||
+                                       bounds.outHeight / decode.inSampleSize > 1000) {
+                                    decode.inSampleSize *= 2;
+                                }
+                                bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, decode);
+                            }
+                        }
                     }
                 }
             } catch (Exception ignored) {
