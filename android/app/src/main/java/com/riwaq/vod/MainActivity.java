@@ -18,6 +18,8 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.EditText;
+import android.widget.AutoCompleteTextView;
+import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ScrollView;
@@ -42,6 +44,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -61,7 +65,8 @@ public final class MainActivity extends AppCompatActivity {
     };
     private final List<JSONObject> allItems = new ArrayList<>();
     private LinearLayout root;
-    private EditText searchInput;
+    private AutoCompleteTextView searchInput;
+    private String sortMode = "latest";
     private TextView status;
     private LinearLayout resultsContainer;
     private String activeFilter = "all";
@@ -170,16 +175,30 @@ public final class MainActivity extends AppCompatActivity {
         content.setPadding(dp(12), dp(4), dp(4), dp(4));
         shell.addView(content, new LinearLayout.LayoutParams(0, -1, 1f));
 
-        searchInput = new EditText(this);
+        searchInput = new AutoCompleteTextView(this);
         searchInput.setSingleLine(true);
         searchInput.setTextColor(0xFFFFFFFF);
         searchInput.setHintTextColor(0xFF9AA3B2);
         searchInput.setHint("ابحث عن فيلم أو مسلسل أو أنمي");
         searchInput.setTextSize(16);
         searchInput.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        searchInput.setThreshold(1);
+        searchInput.setDropDownBackgroundDrawable(filterBackground(false));
         searchInput.setPadding(dp(14), dp(8), dp(14), dp(8));
         searchInput.setBackground(filterBackground(false));
         content.addView(searchInput, matchWrap());
+
+        LinearLayout sortRow = new LinearLayout(this);
+        sortRow.setOrientation(LinearLayout.HORIZONTAL);
+        Button latestSort = actionButton("الأحدث");
+        Button popularSort = actionButton("الأكثر مشاهدة");
+        latestSort.setBackground(filterBackground(true));
+        popularSort.setBackground(filterBackground(false));
+        latestSort.setOnClickListener(v -> { sortMode = "latest"; latestSort.setBackground(filterBackground(true)); popularSort.setBackground(filterBackground(false)); renderItems(resultsContainer); });
+        popularSort.setOnClickListener(v -> { sortMode = "popular"; latestSort.setBackground(filterBackground(false)); popularSort.setBackground(filterBackground(true)); renderItems(resultsContainer); });
+        sortRow.addView(latestSort, new LinearLayout.LayoutParams(0, dp(44), 1f));
+        sortRow.addView(popularSort, new LinearLayout.LayoutParams(0, dp(44), 1f));
+        content.addView(sortRow, matchWrap());
 
         addNavItem(navigation, "الرئيسية", "all");
         addNavItem(navigation, "الأفلام", "movie");
@@ -201,6 +220,7 @@ public final class MainActivity extends AppCompatActivity {
         content.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
         resultsContainer = results;
 
+        refreshSearchSuggestions();
         searchInput.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) { renderItems(resultsContainer); }
@@ -279,6 +299,37 @@ public final class MainActivity extends AppCompatActivity {
         return null;
     }
 
+    private void refreshSearchSuggestions() {
+        if (searchInput == null) return;
+        List<String> suggestions = new ArrayList<>();
+        for (JSONObject item : allItems) {
+            String title = item.optString("title", "");
+            String original = item.optString("original_title", "");
+            if (!title.isEmpty() && !suggestions.contains(title)) suggestions.add(title);
+            if (!original.isEmpty() && !suggestions.contains(original)) suggestions.add(original);
+        }
+        searchInput.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, suggestions));
+    }
+
+    private int playCount(JSONObject item) {
+        return getSharedPreferences("riwaq_usage", MODE_PRIVATE)
+            .getInt("play_count_" + item.optString("id", ""), 0);
+    }
+
+    private void sortItems(List<JSONObject> items) {
+        Collections.sort(items, (left, right) -> {
+            if ("popular".equals(sortMode)) {
+                int popularity = Integer.compare(playCount(right), playCount(left));
+                if (popularity != 0) return popularity;
+            }
+            String leftDate = left.optString("release_date", left.optString("year", "0"));
+            String rightDate = right.optString("release_date", right.optString("year", "0"));
+            int byDate = rightDate.compareTo(leftDate);
+            if (byDate != 0) return byDate;
+            return left.optString("title", "").compareToIgnoreCase(right.optString("title", ""));
+        });
+    }
+
     private void renderItems(LinearLayout results) {
         results.removeAllViews();
         String query = searchInput == null ? "" : searchInput.getText().toString().trim().toLowerCase(new Locale("ar"));
@@ -350,6 +401,7 @@ public final class MainActivity extends AppCompatActivity {
             if (include) matches.add(item);
         }
         if (matches.isEmpty()) return 0;
+        sortItems(matches);
 
         TextView label = heading(title);
         label.setTextSize(19);
@@ -628,6 +680,13 @@ public final class MainActivity extends AppCompatActivity {
             return;
         }
         releasePlayer();
+        if (selectedItem != null) {
+            String itemId = selectedItem.optString("id", "");
+            if (!itemId.isEmpty()) {
+                android.content.SharedPreferences prefs = getSharedPreferences("riwaq_usage", MODE_PRIVATE);
+                prefs.edit().putInt("play_count_" + itemId, prefs.getInt("play_count_" + itemId, 0) + 1).apply();
+            }
+        }
         player = new ExoPlayer.Builder(this).build();
         if (playerView == null) {
             playerView = new PlayerView(this);
