@@ -2,6 +2,8 @@
   const CATALOG_URL = "catalog.json";
   const grid = document.getElementById("grid");
   const search = document.getElementById("search");
+  const suggestions = document.getElementById("search-suggestions");
+  const sortSelect = document.getElementById("sort");
   const status = document.getElementById("library-status");
   const count = document.getElementById("result-count");
   const notice = document.getElementById("notice");
@@ -9,6 +11,9 @@
   const detail = document.getElementById("detail-content");
   let items = [];
   let filter = "all";
+  let sortMode = "latest";
+  const getPlayCounts = () => { try { return JSON.parse(localStorage.getItem("riwaq-play-counts") || "{}"); } catch { return {}; } };
+  const sortItems = list => { const counts = getPlayCounts(); return [...list].sort((a,b) => { if(sortMode==="popular" && (counts[b.id]||0)!==(counts[a.id]||0)) return (counts[b.id]||0)-(counts[a.id]||0); return String(b.release_date||b.year||"0").localeCompare(String(a.release_date||a.year||"0")) || String(a.title||"").localeCompare(String(b.title||""),"ar"); }); };
   const labels = {movie:"فيلم",series:"مسلسل",episode:"حلقة"};
   const icons = {movie:"✧",series:"◈",episode:"▶"};
   const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -19,8 +24,8 @@
   };
   function render() {
     const q = search.value.trim().toLocaleLowerCase("ar");
-    const shown = items.filter(x => (filter === "all" || x.type === filter) &&
-      [x.title,x.original_title,list(x.genres),list(x.country)].join(" ").toLocaleLowerCase("ar").includes(q));
+    const shown = sortItems(items.filter(x => (filter === "all" || x.type === filter) &&
+      [x.title,x.original_title,list(x.genres),list(x.country)].join(" ").toLocaleLowerCase("ar").includes(q)));
     count.textContent = shown.length + " عمل";
     if (!shown.length) { grid.innerHTML = '<div class="empty">لا توجد نتائج مطابقة. جرّب كلمة بحث أخرى.</div>'; return; }
     grid.innerHTML = shown.map(x => {
@@ -46,10 +51,13 @@
       (source?'<a class="source-link" href="'+safe(source)+'" target="_blank" rel="noopener noreferrer">صفحة المصدر ↗</a>':"")+
       (url?'<div class="video-box"><video controls playsinline preload="none" src="'+safe(url)+'"></video><p>هذا الرابط معلّم في الكتالوج على أنه مصرح به. نجاح التشغيل يعتمد على دعم المتصفح والخادم.</p></div>':'<p class="notice">هذا العمل موجود في المكتبة كبيانات تعريفية فقط. لا يوجد حالياً رابط تشغيل مصرح به، لذلك لن نعرض زر مشاهدة وهمياً.</p>');
     dialog.showModal();
+    const video = detail.querySelector("video");
+    if(video) video.addEventListener("play",()=>{ const counts=getPlayCounts(); counts[x.id]=(counts[x.id]||0)+1; localStorage.setItem("riwaq-play-counts",JSON.stringify(counts)); },{once:true});
   }
   document.getElementById("close-details").addEventListener("click",()=>dialog.close());
   dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
   search.addEventListener("input",render);
+  sortSelect.addEventListener("change",()=>{sortMode=sortSelect.value;render();});
   document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",()=>{
     filter=btn.dataset.filter;
     document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));
@@ -62,6 +70,7 @@
       const data = await response.json();
       if(!data || !Array.isArray(data.items)) throw new Error("صيغة الكتالوج غير صحيحة");
       items = data.items.filter(x=>x && typeof x.id==="string" && typeof x.title==="string");
+      suggestions.innerHTML = [...new Set(items.flatMap(x=>[x.title,x.original_title]).filter(Boolean))].map(value=>"<option value=\""+safe(value)+"\">").join("");
       status.textContent = "المكتبة متصلة";
       notice.hidden = false;
       notice.textContent = "تنبيه: ظهور العمل في المكتبة لا يعني توفر بث. روابط التشغيل لا تظهر إلا إذا كان stream_authorized = true.";
