@@ -1,5 +1,5 @@
 const corsHeaders = (origin, allowedOrigin) => {
-  const permitted = allowedOrigin === "*" || origin === allowedOrigin;
+  const permitted = !origin || allowedOrigin === "*" || origin === allowedOrigin;
   return {
     "Access-Control-Allow-Origin": permitted ? (allowedOrigin === "*" ? "*" : allowedOrigin) : "null",
     "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
