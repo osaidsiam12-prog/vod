@@ -93,6 +93,37 @@
       video.addEventListener("error",()=>{ /* Keep the last verified playback position. */ });
     }
   }
+  const temporaryForm = document.getElementById("temporary-stream-form");
+  const temporaryUrl = document.getElementById("temporary-stream-url");
+  const temporaryStatus = document.getElementById("temporary-stream-status");
+  const temporaryPlayer = document.getElementById("temporary-stream-player");
+  temporaryForm.addEventListener("submit", event => {
+    event.preventDefault();
+    let parsed;
+    try { parsed = new URL(temporaryUrl.value.trim()); } catch {
+      temporaryStatus.textContent = "الرابط غير صالح.";
+      return;
+    }
+    if (!["https:","http:"].includes(parsed.protocol) || !/\\.m3u8(?:$|\\?)/i.test(parsed.pathname + parsed.search)) {
+      temporaryStatus.textContent = "أدخل رابط HLS بصيغة m3u8 عبر HTTP أو HTTPS.";
+      return;
+    }
+    temporaryPlayer.innerHTML = "";
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.setAttribute("aria-label","مشغل البث المؤقت");
+    video.src = parsed.href;
+    temporaryPlayer.appendChild(video);
+    temporaryPlayer.hidden = false;
+    temporaryStatus.textContent = video.canPlayType("application/vnd.apple.mpegurl")
+      ? "تم تحميل الرابط. اضغط تشغيل؛ دعم HLS يعتمد على المتصفح والخادم."
+      : "تم تحميل الرابط. قد لا يدعم هذا المتصفح HLS مباشرة؛ إذا لم يبدأ التشغيل فسنحتاج مشغل HLS متوافقاً.";
+    video.addEventListener("error", () => {
+      temporaryStatus.textContent = "تعذر تشغيل البث في هذا المتصفح. قد يكون السبب انتهاء الرمز أو قيود CORS أو عدم دعم HLS.";
+    }, {once:true});
+  });
   document.getElementById("close-details").addEventListener("click",()=>dialog.close());
   dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
   search.addEventListener("input",render);
