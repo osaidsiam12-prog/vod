@@ -118,7 +118,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": null,
-      "poster_provider": "TMDB image CDN"
+      "poster_provider": "TMDB image CDN",
+      "wikidata_id": "Q25188",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q25188",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "interstellar-2014",
