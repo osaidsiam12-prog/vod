@@ -3,7 +3,6 @@ package com.riwaq.vod;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
@@ -114,7 +113,7 @@ public final class MainActivity extends AppCompatActivity {
                 else if (state == Player.STATE_ENDED) status.setText("انتهى الفيديو");
             }
             @Override public void onPlayerError(PlaybackException error) {
-                status.setText("تعذر التشغيل: " + error.errorCodeName);
+                status.setText("تعذر التشغيل: " + PlaybackException.getErrorCodeName(error.errorCode));
                 Toast.makeText(MainActivity.this, "تحقق من صلاحية الرابط وتوافق صيغة البث", Toast.LENGTH_LONG).show();
             }
         });
