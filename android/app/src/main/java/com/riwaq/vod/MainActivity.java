@@ -51,6 +51,7 @@ public final class MainActivity extends AppCompatActivity {
     private LinearLayout root;
     private EditText searchInput;
     private TextView status;
+    private LinearLayout resultsContainer;
     private String activeFilter = "all";
     private JSONObject selectedItem;
     private ExoPlayer player;
@@ -128,8 +129,34 @@ public final class MainActivity extends AppCompatActivity {
         selectedItem = null;
         releasePlayer();
         root = baseLayout();
-        root.addView(heading("رِواق"), matchWrap());
-        root.addView(body("مكتبتك العربية • أفلام • مسلسلات • أنمي"), matchWrap());
+        root.setPadding(dp(10), dp(10), dp(10), dp(10));
+
+        LinearLayout shell = new LinearLayout(this);
+        shell.setOrientation(LinearLayout.HORIZONTAL);
+        shell.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        root.addView(shell, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        LinearLayout navigation = new LinearLayout(this);
+        navigation.setOrientation(LinearLayout.VERTICAL);
+        navigation.setPadding(dp(8), dp(12), dp(8), dp(12));
+        navigation.setBackground(cardBackground(false));
+        navigation.setFocusable(false);
+        shell.addView(navigation, new LinearLayout.LayoutParams(dp(116), -1));
+
+        TextView brand = heading("رِواق");
+        brand.setTextSize(22);
+        brand.setGravity(Gravity.CENTER);
+        navigation.addView(brand, matchWrap());
+        TextView navCaption = body("المكتبة");
+        navCaption.setTextSize(11);
+        navCaption.setGravity(Gravity.CENTER);
+        navCaption.setTextColor(0xFF9AA3B2);
+        navigation.addView(navCaption, matchWrap());
+
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(12), dp(4), dp(4), dp(4));
+        shell.addView(content, new LinearLayout.LayoutParams(0, -1, 1f));
 
         searchInput = new EditText(this);
         searchInput.setSingleLine(true);
@@ -138,19 +165,18 @@ public final class MainActivity extends AppCompatActivity {
         searchInput.setHint("ابحث عن فيلم أو مسلسل أو أنمي");
         searchInput.setTextSize(16);
         searchInput.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        root.addView(searchInput, matchWrap());
+        searchInput.setPadding(dp(14), dp(8), dp(14), dp(8));
+        searchInput.setBackground(filterBackground(false));
+        content.addView(searchInput, matchWrap());
 
-        LinearLayout filters = new LinearLayout(this);
-        filters.setOrientation(LinearLayout.HORIZONTAL);
-        addFilter(filters, "الكل", "all");
-        addFilter(filters, "أفلام", "movie");
-        addFilter(filters, "مسلسلات", "series");
-        addFilter(filters, "حلقات", "episode");
-        addFilter(filters, "أنمي", "anime");
-        root.addView(filters, matchWrap());
+        addNavItem(navigation, "الرئيسية", "all");
+        addNavItem(navigation, "الأفلام", "movie");
+        addNavItem(navigation, "المسلسلات", "series");
+        addNavItem(navigation, "الأنمي", "anime");
+        addNavItem(navigation, "الحلقات", "episode");
 
         status = body("");
-        root.addView(status, matchWrap());
+        content.addView(status, matchWrap());
 
         ScrollView scroll = new ScrollView(this);
         LinearLayout results = new LinearLayout(this);
@@ -160,38 +186,50 @@ public final class MainActivity extends AppCompatActivity {
         scroll.setSmoothScrollingEnabled(true);
         scroll.setFocusable(false);
         scroll.addView(results);
-        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+        content.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+        resultsContainer = results;
 
         searchInput.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { renderItems(results); }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { renderItems(resultsContainer); }
             @Override public void afterTextChanged(android.text.Editable s) { }
         });
         renderItems(results);
         setContentView(root);
+        root.post(() -> {
+            if (navigation.getChildCount() > 2) navigation.getChildAt(2).requestFocus();
+        });
     }
 
-    private void addFilter(LinearLayout row, String label, String value) {
+    private void addNavItem(LinearLayout navigation, String label, String value) {
         Button button = actionButton(label);
-        button.setTextSize(12);
-        button.setMinHeight(dp(48));
-        button.setBackground(filterBackground(false));
+        button.setTextSize(13);
+        button.setMinHeight(dp(46));
+        button.setPadding(dp(4), dp(4), dp(4), dp(4));
+        button.setBackground(filterBackground(activeFilter.equals(value)));
         button.setOnFocusChangeListener((v, focused) -> {
-            button.setBackground(filterBackground(focused));
-            button.animate().scaleX(focused ? 1.04f : 1f).scaleY(focused ? 1.04f : 1f).setDuration(110).start();
+            button.setBackground(filterBackground(focused || activeFilter.equals(value)));
+            button.animate().scaleX(focused ? 1.045f : 1f).scaleY(focused ? 1.045f : 1f).setDuration(110).start();
         });
         button.setOnClickListener(v -> {
             activeFilter = value;
-            if (root != null) {
-                View scroll = root.getChildAt(root.getChildCount() - 1);
-                if (scroll instanceof ScrollView) {
-                    LinearLayout results = (LinearLayout) ((ScrollView) scroll).getChildAt(0);
-                    renderItems(results);
-                    results.post(() -> { if (results.getChildCount() > 0) results.getChildAt(0).requestFocus(); });
+            for (int i = 2; i < navigation.getChildCount(); i++) {
+                View child = navigation.getChildAt(i);
+                if (child instanceof Button) {
+                    Button nav = (Button) child;
+                    nav.setBackground(filterBackground(nav == button));
                 }
             }
+            if (resultsContainer != null) {
+                renderItems(resultsContainer);
+                resultsContainer.post(() -> {
+                    if (resultsContainer.getChildCount() > 0) resultsContainer.getChildAt(0).requestFocus();
+                });
+            }
         });
-        row.addView(button, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        LinearLayout.LayoutParams params = matchWrap();
+        params.topMargin = dp(5);
+        navigation.addView(button, params);
     }
 
     private void renderItems(LinearLayout results) {
@@ -291,40 +329,69 @@ public final class MainActivity extends AppCompatActivity {
     private View shelfCard(JSONObject item) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.setGravity(Gravity.CENTER);
+        card.setPadding(dp(8), dp(8), dp(8), dp(8));
         card.setBackground(cardBackground(false));
         card.setFocusable(true);
         card.setFocusableInTouchMode(false);
         card.setClickable(true);
-        card.setMinimumHeight(dp(166));
-        TextView marker = body("◆  رِواق");
-        marker.setTextColor(0xFFD8B77A);
-        marker.setTypeface(null, Typeface.BOLD);
-        card.addView(marker, matchWrap());
-        TextView name = body(item.optString("title", "بدون عنوان"));
-        name.setTextSize(17);
-        name.setTypeface(null, Typeface.BOLD);
-        name.setMaxLines(2);
-        card.addView(name, matchWrap());
+
+        String title = item.optString("title", "بدون عنوان");
         String type = item.optString("type", "");
-        String meta = typeArabic(type);
-        if (item.has("year")) meta += " • " + item.optString("year");
-        card.addView(body(meta), matchWrap());
-        String synopsis = item.optString("synopsis", "");
-        if (!synopsis.isEmpty()) {
-            TextView summary = body(synopsis);
-            summary.setMaxLines(3);
-            card.addView(summary, matchWrap());
-        }
-        card.addView(body("عرض التفاصيل  ←"), matchWrap());
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(210), dp(188));
-        params.setMargins(0, 0, dp(12), 0);
+        int seed = Math.abs(title.hashCode());
+        int[] palettes = new int[] {
+            0xFF263B59, 0xFF49314F, 0xFF234B49, 0xFF59402C,
+            0xFF303B50, 0xFF4B3434, 0xFF34465B, 0xFF51452D
+        };
+        int topColor = palettes[seed % palettes.length];
+        int bottomColor = palettes[(seed / 7) % palettes.length];
+        GradientDrawable cover = new GradientDrawable(
+            GradientDrawable.Orientation.TL_BR, new int[] {topColor, bottomColor, 0xFF151B29});
+        cover.setCornerRadius(dp(9));
+        cover.setStroke(dp(1), 0xFF66758B);
+
+        LinearLayout poster = new LinearLayout(this);
+        poster.setOrientation(LinearLayout.VERTICAL);
+        poster.setGravity(Gravity.CENTER);
+        poster.setPadding(dp(8), dp(8), dp(8), dp(8));
+        poster.setBackground(cover);
+        TextView logo = body("رِواق  •  " + typeArabic(type));
+        logo.setTextColor(0xFFD8B77A);
+        logo.setTextSize(10);
+        logo.setGravity(Gravity.CENTER);
+        logo.setTypeface(null, Typeface.BOLD);
+        poster.addView(logo, matchWrap());
+        TextView posterTitle = heading(title);
+        posterTitle.setTextColor(0xFFFFFFFF);
+        posterTitle.setTextSize(15);
+        posterTitle.setGravity(Gravity.CENTER);
+        posterTitle.setMaxLines(4);
+        poster.addView(posterTitle, new LinearLayout.LayoutParams(-1, 0, 1f));
+        TextView year = body(item.has("year") ? item.optString("year") : "اكتشف الآن");
+        year.setTextSize(11);
+        year.setGravity(Gravity.CENTER);
+        poster.addView(year, matchWrap());
+
+        card.addView(poster, new LinearLayout.LayoutParams(-1, dp(148)));
+        TextView name = body(title);
+        name.setTextSize(12);
+        name.setTypeface(null, Typeface.BOLD);
+        name.setMaxLines(1);
+        name.setGravity(Gravity.CENTER);
+        card.addView(name, matchWrap());
+        TextView meta = body(typeArabic(type) + "  •  التفاصيل");
+        meta.setTextSize(10);
+        meta.setTextColor(0xFFB8C1D0);
+        meta.setGravity(Gravity.CENTER);
+        card.addView(meta, matchWrap());
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(158), dp(218));
+        params.setMargins(0, 0, dp(10), dp(4));
         card.setLayoutParams(params);
         card.setOnClickListener(v -> showDetails(item));
         card.setOnFocusChangeListener((v, focused) -> {
             card.setBackground(cardBackground(focused));
-            card.animate().scaleX(focused ? 1.045f : 1f).scaleY(focused ? 1.045f : 1f).setDuration(120).start();
+            card.animate().scaleX(focused ? 1.055f : 1f).scaleY(focused ? 1.055f : 1f).setDuration(120).start();
             if (focused) card.post(() -> card.requestRectangleOnScreen(
                 new android.graphics.Rect(0, 0, card.getWidth(), card.getHeight()), true));
         });
