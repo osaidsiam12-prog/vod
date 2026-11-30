@@ -55,7 +55,7 @@ python3 scripts/publish_catalog_to_supabase.py --publish
 SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
 ```
-ضعهما في `~/.gradle/gradle.properties` أو ملف `android/local.properties` غير المتعقب، بعد التأكد أن Git يتجاهله. عند تركهما فارغتين، يستخدم التطبيق الكتالوج العام كخطة بديلة.
+ضعهما في `~/.gradle/gradle.properties` (أو مرّر القيم عبر `-P` عند البناء). لا تضعها في `android/local.properties` لأن Gradle لا يقرأه تلقائيًا كخصائص مشروع، بعد التأكد أن Git يتجاهله. عند تركهما فارغتين، يستخدم التطبيق الكتالوج العام كخطة بديلة.
 
 ## الحالة الحالية والحدود
 
