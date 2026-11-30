@@ -74,6 +74,7 @@ public final class MainActivity extends AppCompatActivity {
     private Button activeNavButton;
     private String activeFilter = "all";
     private JSONObject selectedItem;
+    private JSONObject playingItem;
     private String lastFocusedItemId = "";
     private String lastSearchQuery = "";
     private ExoPlayer player;
@@ -1000,10 +1001,10 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void savePlaybackProgress() {
-        if (player == null || selectedItem == null || !player.isCurrentMediaItemSeekable()) return;
-        String id = selectedItem.optString("id", "").trim();
-        if (id.isEmpty() || !selectedItem.optBoolean("stream_authorized", false) ||
-                !isDirectHttpUrl(selectedItem.optString("stream_url", "")) ||
+        if (player == null || playingItem == null || !player.isCurrentMediaItemSeekable()) return;
+        String id = playingItem.optString("id", "").trim();
+        if (id.isEmpty() || !playingItem.optBoolean("stream_authorized", false) ||
+                !isDirectHttpUrl(playingItem.optString("stream_url", "")) ||
                 player.getPlaybackState() != Player.STATE_READY) return;
         long position = player.getCurrentPosition();
         long duration = player.getDuration();
@@ -1014,8 +1015,8 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void clearPlaybackProgress() {
-        if (selectedItem == null) return;
-        String id = selectedItem.optString("id", "").trim();
+        if (playingItem == null) return;
+        String id = playingItem.optString("id", "").trim();
         if (!id.isEmpty()) playbackPrefs().edit().remove("position_ms_" + id)
             .remove("duration_ms_" + id).remove("updated_ms_" + id).apply();
     }
@@ -1027,6 +1028,7 @@ public final class MainActivity extends AppCompatActivity {
             return;
         }
         releasePlayer();
+        playingItem = selectedItem;
         player = new ExoPlayer.Builder(this).build();
         if (playerView == null) {
             playerView = new PlayerView(this);
@@ -1179,6 +1181,7 @@ public final class MainActivity extends AppCompatActivity {
             if (playerView != null) playerView.setPlayer(null);
             player.release();
             player = null;
+            playingItem = null;
         }
     }
 
