@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
@@ -69,6 +70,8 @@ public final class MainActivity extends AppCompatActivity {
     private String sortMode = "latest";
     private TextView status;
     private LinearLayout resultsContainer;
+    private LinearLayout navigationPanel;
+    private Button activeNavButton;
     private String activeFilter = "all";
     private JSONObject selectedItem;
     private ExoPlayer player;
@@ -155,6 +158,7 @@ public final class MainActivity extends AppCompatActivity {
 
         LinearLayout navigation = new LinearLayout(this);
         navigation.setOrientation(LinearLayout.VERTICAL);
+        navigationPanel = navigation;
         navigation.setPadding(dp(8), dp(12), dp(8), dp(12));
         navigation.setBackground(cardBackground(false));
         navigation.setFocusable(false);
@@ -243,8 +247,10 @@ public final class MainActivity extends AppCompatActivity {
             button.setBackground(filterBackground(focused || activeFilter.equals(value)));
             button.animate().scaleX(focused ? 1.045f : 1f).scaleY(focused ? 1.045f : 1f).setDuration(110).start();
         });
+        if (activeFilter.equals(value)) activeNavButton = button;
         button.setOnClickListener(v -> {
             activeFilter = value;
+            activeNavButton = button;
             for (int i = 2; i < navigation.getChildCount(); i++) {
                 View child = navigation.getChildAt(i);
                 if (child instanceof Button) {
@@ -260,6 +266,35 @@ public final class MainActivity extends AppCompatActivity {
         LinearLayout.LayoutParams params = matchWrap();
         params.topMargin = dp(5);
         navigation.addView(button, params);
+    }
+
+    private boolean isDescendantOf(View child, View parent) {
+        View current = child;
+        while (current != null) {
+            if (current == parent) return true;
+            if (!(current.getParent() instanceof View)) return false;
+            current = (View) current.getParent();
+        }
+        return false;
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            View focused = getCurrentFocus();
+            int key = event.getKeyCode();
+            if (key == KeyEvent.KEYCODE_DPAD_LEFT && navigationPanel != null &&
+                    isDescendantOf(focused, navigationPanel)) {
+                if (searchInput != null) searchInput.requestFocus();
+                return true;
+            }
+            if (key == KeyEvent.KEYCODE_DPAD_RIGHT && navigationPanel != null &&
+                    focused != null && !isDescendantOf(focused, navigationPanel) &&
+                    !isDescendantOf(focused, resultsContainer) && activeNavButton != null) {
+                activeNavButton.requestFocus();
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     private void focusFirstContentView(View view) {
