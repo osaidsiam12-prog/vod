@@ -848,6 +848,33 @@
       "metadata_provider": "Wikidata"
     },
     {
+      "id": "black-clover-2017",
+      "title": "بلاك كلوفر",
+      "original_title": "Black Clover",
+      "type": "series",
+      "year": 2017,
+      "genres": [
+        "أنمي",
+        "أكشن",
+        "فانتازيا"
+      ],
+      "country": [
+        "اليابان"
+      ],
+      "audio_language": [
+        "ja"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "يتابع الأنمي أستا ويونو، صديقين نشآ معًا ويحلمان بأن يصبح أحدهما إمبراطور السحر.",
+      "source_name": "Metadata record",
+      "source_page_url": "https://www.tv-tokyo.co.jp/anime/bclover/",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
       "id": "black-clover-s2-e1",
       "title": "Black Clover — الموسم الثاني، الحلقة 1",
       "original_title": "Black Clover",
@@ -873,7 +900,8 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": null,
-      "availability_status": "external_file_link_unverified"
+      "availability_status": "external_file_link_unverified",
+      "series_id": "black-clover-2017"
     }
   ]
 }
