@@ -57,6 +57,26 @@ async function getAsset(assetId, env) {
   return items.length ? rows[0] : null;
 }
 
+async function getAssetForCatalogItem(catalogItemId, env) {
+  const base = env.SUPABASE_URL.replace(/\/$/, "");
+  const query = new URLSearchParams({
+    select: "id",
+    catalog_item_id: "eq." + catalogItemId,
+    is_published: "eq.true",
+    limit: "1"
+  });
+  const response = await fetch(base + "/rest/v1/media_assets?" + query.toString(), {
+    headers: {
+      "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "Authorization": "Bearer " + env.SUPABASE_SERVICE_ROLE_KEY
+    }
+  });
+  if (!response.ok) throw new Error("Asset lookup failed");
+  const rows = await response.json();
+  if (!rows.length) return null;
+  return getAsset(rows[0].id, env);
+}
+
 function encodeBase64Url(bytes) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
@@ -150,15 +170,20 @@ export default {
     if (!tokenRoute && !mediaRoute) return new Response("Not found", { status: 404, headers: cors });
 
     try {
-      const assetId = url.pathname.slice(tokenRoute ? "/token/".length : "/media/".length);
-      if (!/^[0-9a-f-]{36}$/i.test(assetId)) return new Response("Not found", { status: 404, headers: cors });
+      let assetId = url.pathname.slice(tokenRoute ? "/token/".length : "/media/".length);
+      const byCatalogItem = tokenRoute && assetId.startsWith("item/");
+      if (!tokenRoute && !/^[0-9a-f-]{36}$/i.test(assetId)) return new Response("Not found", { status: 404, headers: cors });
+      if (tokenRoute && !byCatalogItem && !/^[0-9a-f-]{36}$/i.test(assetId)) return new Response("Not found", { status: 404, headers: cors });
 
       if (tokenRoute) {
         if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
         const user = await getAuthorizedUser(request, env);
         if (!user || !user.id) return new Response("Authentication required", { status: 401, headers: cors });
-        const asset = await getAsset(assetId, env);
+        const asset = byCatalogItem
+          ? await getAssetForCatalogItem(decodeURIComponent(assetId.slice("item/".length)), env)
+          : await getAsset(assetId, env);
         if (!asset) return new Response("Not found", { status: 404, headers: cors });
+        assetId = asset.id;
         const token = await issueMediaToken(assetId, user.id, env);
         const mediaUrl = new URL("/media/" + assetId, url.origin);
         mediaUrl.searchParams.set("token", token);
