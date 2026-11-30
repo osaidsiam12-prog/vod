@@ -33,6 +33,17 @@
           <button class="filter active" data-filter="all">الكل</button><button class="filter" data-filter="movie">أفلام</button><button class="filter" data-filter="series">مسلسلات</button><button class="filter" data-filter="episode">حلقات</button><button class="filter" data-filter="favorites">قائمتي</button><button class="filter" data-filter="continue">تابع المشاهدة</button>
         </div>
       </div>
+      <section class="temporary-player" aria-labelledby="temporary-player-title">
+        <div><p class="eyebrow">اختبار بث مصرح به</p><h2 id="temporary-player-title">تشغيل رابط مؤقت</h2>
+        <p>ألصق رابط HLS الرئيسي (master.m3u8). لا يُحفظ الرابط أو رمز الوصول في المكتبة أو GitHub.</p></div>
+        <form id="temporary-stream-form" class="temporary-stream-form">
+          <label for="temporary-stream-url">رابط البث المؤقت</label>
+          <input id="temporary-stream-url" type="url" inputmode="url" autocomplete="off" placeholder="https://…/master.m3u8" required>
+          <button type="submit" class="hero-cta">اختبار التشغيل</button>
+        </form>
+        <p id="temporary-stream-status" class="stream-status" role="status">بانتظار رابط البث.</p>
+        <div id="temporary-stream-player" class="video-box" hidden></div>
+      </section>
       <div id="notice" class="notice" hidden></div>
       <div id="grid" class="grid" aria-live="polite"><div class="loading">نجهّز لك المكتبة…</div></div>
     </section>
