@@ -1183,34 +1183,13 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private String requestAuthorizedMediaUrl(String catalogItemId, String accessToken) throws Exception {
-        String query = BuildConfig.SUPABASE_URL.replaceAll("/+$", "")
-            + "/rest/v1/media_assets?select=id&catalog_item_id=eq."
-            + java.net.URLEncoder.encode(catalogItemId, "UTF-8")
-            + "&is_published=eq.true&limit=1";
-        HttpURLConnection lookup = (HttpURLConnection) new URL(query).openConnection();
-        lookup.setRequestMethod("GET");
-        lookup.setConnectTimeout(15000);
-        lookup.setReadTimeout(20000);
-        lookup.setRequestProperty("apikey", BuildConfig.SUPABASE_ANON_KEY);
-        lookup.setRequestProperty("Authorization", "Bearer " + accessToken);
-        lookup.setRequestProperty("Accept", "application/json");
-        try {
-            int code = lookup.getResponseCode();
-            String body = readHttpBody(lookup, code);
-            if (code != HttpURLConnection.HTTP_OK) throw new IllegalStateException("تعذر العثور على وسيط الحلقة (HTTP " + code + ")");
-            JSONArray rows = new JSONArray(body);
-            if (rows.length() == 0) throw new IllegalStateException("لا يوجد ملف منشور مرتبط بهذه الحلقة");
-            String assetId = rows.getJSONObject(0).optString("id", "");
-            if (assetId.isEmpty()) throw new IllegalStateException("معرّف ملف الوسائط غير صالح");
-            JSONObject issued = new JSONObject(postJson(
-                BuildConfig.MEDIA_GATEWAY_URL.replaceAll("/+$", "") + "/token/" + assetId,
-                new JSONObject(), accessToken));
-            String mediaUrl = issued.optString("url", "");
-            if (!isDirectHttpUrl(mediaUrl)) throw new IllegalStateException("بوابة البث لم تُرجع رابطًا صالحًا");
-            return mediaUrl;
-        } finally {
-            lookup.disconnect();
-        }
+        String encodedItemId = java.net.URLEncoder.encode(catalogItemId, "UTF-8");
+        JSONObject issued = new JSONObject(postJson(
+            BuildConfig.MEDIA_GATEWAY_URL.replaceAll("/+$", "") + "/token/item/" + encodedItemId,
+            new JSONObject(), accessToken));
+        String mediaUrl = issued.optString("url", "");
+        if (!isDirectHttpUrl(mediaUrl)) throw new IllegalStateException("بوابة البث لم تُرجع رابطًا صالحًا");
+        return mediaUrl;
     }
 
     private String postJson(String target, JSONObject payload, String bearer) throws Exception {
