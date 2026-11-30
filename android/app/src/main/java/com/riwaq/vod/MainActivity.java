@@ -10,6 +10,7 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -155,6 +156,8 @@ public final class MainActivity extends AppCompatActivity {
         results.setOrientation(LinearLayout.VERTICAL);
         results.setPadding(0, dp(4), 0, dp(24));
         scroll.setFillViewport(false);
+        scroll.setSmoothScrollingEnabled(true);
+        scroll.setFocusable(false);
         scroll.addView(results);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
 
@@ -170,6 +173,12 @@ public final class MainActivity extends AppCompatActivity {
     private void addFilter(LinearLayout row, String label, String value) {
         Button button = actionButton(label);
         button.setTextSize(12);
+        button.setMinHeight(dp(48));
+        button.setBackground(filterBackground(false));
+        button.setOnFocusChangeListener((v, focused) -> {
+            button.setBackground(filterBackground(focused));
+            button.animate().scaleX(focused ? 1.04f : 1f).scaleY(focused ? 1.04f : 1f).setDuration(110).start();
+        });
         button.setOnClickListener(v -> {
             activeFilter = value;
             if (root != null) {
@@ -198,14 +207,20 @@ public final class MainActivity extends AppCompatActivity {
         }
         status.setText("عدد النتائج: " + shown + " من " + allItems.size());
         if (shown == 0) results.addView(body("لا توجد نتائج مطابقة."), matchWrap());
+        else if (!searchInput.hasFocus()) {
+            View first = results.getChildAt(0);
+            if (first != null && !first.hasFocus()) first.requestFocus();
+        }
     }
 
     private View itemCard(JSONObject item) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(14), dp(12), dp(14), dp(12));
-        card.setBackgroundColor(0xFF202737);
+        card.setBackground(cardBackground(false));
         card.setFocusable(true);
+        card.setFocusableInTouchMode(false);
+        card.setMinimumHeight(dp(118));
         card.setClickable(true);
         String type = item.optString("type", "");
         String kind = "movie".equals(type) ? "فيلم" : ("episode".equals(type) ? "حلقة" : "مسلسل");
@@ -224,7 +239,13 @@ public final class MainActivity extends AppCompatActivity {
             isDirectHttpUrl(item.optString("stream_url", ""));
         card.addView(body(playable ? "متاح للتشغيل" : "معلومات العمل فقط — لا يوجد رابط تشغيل معتمد"), matchWrap());
         card.setOnClickListener(v -> showDetails(item));
-        card.setOnFocusChangeListener((v, focused) -> card.setBackgroundColor(focused ? 0xFF35445D : 0xFF202737));
+        card.setOnFocusChangeListener((v, focused) -> {
+            card.setBackground(cardBackground(focused));
+            card.animate().scaleX(focused ? 1.035f : 1f).scaleY(focused ? 1.035f : 1f)
+                .setDuration(120).start();
+            if (focused) card.post(() -> card.requestRectangleOnScreen(
+                new android.graphics.Rect(0, 0, card.getWidth(), card.getHeight()), true));
+        });
         LinearLayout.LayoutParams params = matchWrap();
         params.bottomMargin = dp(9);
         card.setLayoutParams(params);
@@ -238,6 +259,7 @@ public final class MainActivity extends AppCompatActivity {
         Button back = actionButton("رجوع إلى المكتبة");
         back.setOnClickListener(v -> { selectedItem = null; showLibrary(); });
         root.addView(back, matchWrap());
+        back.requestFocus();
         String detailTitle = "episode".equals(item.optString("type", "")) && !item.optString("original_title", "").isEmpty()
             ? item.optString("original_title") : item.optString("title", "تفاصيل العمل");
         TextView title = heading(detailTitle);
@@ -360,6 +382,22 @@ public final class MainActivity extends AppCompatActivity {
         button.setAllCaps(false);
         button.setFocusable(true);
         return button;
+    }
+
+    private GradientDrawable cardBackground(boolean focused) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(focused ? 0xFF35445D : 0xFF202737);
+        drawable.setCornerRadius(dp(12));
+        drawable.setStroke(dp(focused ? 2 : 1), focused ? 0xFFD8B77A : 0xFF30384A);
+        return drawable;
+    }
+
+    private GradientDrawable filterBackground(boolean focused) {
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setColor(focused ? 0xFFD8B77A : 0xFF202737);
+        drawable.setCornerRadius(dp(9));
+        drawable.setStroke(dp(focused ? 2 : 1), focused ? 0xFFFFE4AE : 0xFF3A4355);
+        return drawable;
     }
 
     private LinearLayout.LayoutParams matchWrap() {
