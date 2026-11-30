@@ -737,7 +737,7 @@ public final class MainActivity extends AppCompatActivity {
         boolean cloudPlayable = "episode".equals(type) && item.optBoolean("stream_authorized", false)
             && !BuildConfig.MEDIA_GATEWAY_URL.isEmpty();
         boolean playable = directPlayable || cloudPlayable;
-        card.addView(body(playable ? "متاح للتشغيل" : "معلومات العمل فقط — لا يوجد رابط تشغيل معتمد"), matchWrap());
+        card.addView(body(cloudPlayable ? "متاح بعد تسجيل الدخول" : (playable ? "متاح للتشغيل" : "معلومات العمل فقط — لا يوجد رابط تشغيل معتمد")), matchWrap());
         card.setOnClickListener(v -> { lastFocusedItemId = item.optString("id", ""); showDetails(item); });
         card.setOnFocusChangeListener((v, focused) -> {
             if (focused) lastFocusedItemId = item.optString("id", "");
