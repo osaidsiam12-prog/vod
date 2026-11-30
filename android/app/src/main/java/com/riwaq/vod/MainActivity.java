@@ -211,6 +211,7 @@ public final class MainActivity extends AppCompatActivity {
         addNavItem(navigation, "المسلسلات", "series");
         addNavItem(navigation, "الأنمي", "anime");
         addNavItem(navigation, "الحلقات", "episode");
+        addNavItem(navigation, "قائمتي", "favorites");
 
         status = body("");
         content.addView(status, matchWrap());
@@ -351,6 +352,21 @@ public final class MainActivity extends AppCompatActivity {
         searchInput.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_dropdown_item_1line, suggestions));
     }
 
+    private boolean isFavorite(JSONObject item) {
+        String id = item.optString("id", "").trim();
+        return !id.isEmpty() && getSharedPreferences("riwaq_library", MODE_PRIVATE)
+            .getStringSet("favorites", Collections.emptySet()).contains(id);
+    }
+
+    private void setFavorite(JSONObject item, boolean favorite) {
+        String id = item.optString("id", "").trim();
+        if (id.isEmpty()) return;
+        android.content.SharedPreferences prefs = getSharedPreferences("riwaq_library", MODE_PRIVATE);
+        java.util.Set<String> saved = new java.util.HashSet<>(prefs.getStringSet("favorites", Collections.emptySet()));
+        if (favorite) saved.add(id); else saved.remove(id);
+        prefs.edit().putStringSet("favorites", saved).apply();
+    }
+
     private int playCount(JSONObject item) {
         return getSharedPreferences("riwaq_usage", MODE_PRIVATE)
             .getInt("play_count_" + item.optString("id", ""), 0);
@@ -377,6 +393,7 @@ public final class MainActivity extends AppCompatActivity {
             int shown = 0;
             List<JSONObject> searchMatches = new ArrayList<>();
             for (JSONObject item : allItems) {
+                if ("favorites".equals(activeFilter) && !isFavorite(item)) continue;
                 String title = item.optString("title", "بدون عنوان");
                 String original = item.optString("original_title", "");
                 String searchable = (title + " " + original + " " +
@@ -394,6 +411,16 @@ public final class MainActivity extends AppCompatActivity {
             }
             status.setText("نتائج البحث: " + shown);
             if (shown == 0) results.addView(body("لا توجد نتائج مطابقة."), matchWrap());
+            return;
+        }
+
+        if ("favorites".equals(activeFilter)) {
+            List<JSONObject> savedItems = new ArrayList<>();
+            for (JSONObject item : allItems) if (isFavorite(item)) savedItems.add(item);
+            sortItems(savedItems);
+            for (JSONObject item : savedItems) results.addView(itemCard(item), matchWrap());
+            status.setText("قائمتي: " + savedItems.size() + " عنصر");
+            if (savedItems.isEmpty()) results.addView(body("لم تضف أي أعمال إلى قائمتك بعد. افتح تفاصيل أي عمل واضغط «إضافة إلى قائمتي»."), matchWrap());
             return;
         }
 
@@ -739,6 +766,16 @@ public final class MainActivity extends AppCompatActivity {
         LinearLayout.LayoutParams heroParams = matchWrap();
         heroParams.bottomMargin = dp(14);
         details.addView(hero, heroParams);
+
+        Button favoriteButton = actionButton(isFavorite(item) ? "♥ إزالة من قائمتي" : "♡ إضافة إلى قائمتي");
+        favoriteButton.setOnClickListener(v -> {
+            boolean nextFavorite = !isFavorite(item);
+            setFavorite(item, nextFavorite);
+            showDetails(item);
+        });
+        LinearLayout.LayoutParams favoriteParams = matchWrap();
+        favoriteParams.bottomMargin = dp(12);
+        details.addView(favoriteButton, favoriteParams);
 
         // Compact metadata strip for quick scanning on a TV screen.
         LinearLayout metadata = new LinearLayout(this);
