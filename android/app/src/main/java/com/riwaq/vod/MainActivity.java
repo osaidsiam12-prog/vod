@@ -400,8 +400,10 @@ public final class MainActivity extends AppCompatActivity {
         if (!query.isEmpty()) {
             int shown = 0;
             List<JSONObject> searchMatches = new ArrayList<>();
+            List<JSONObject> continueItems = "continue".equals(activeFilter) ? getContinueWatchingItems() : Collections.emptyList();
             for (JSONObject item : allItems) {
                 if ("favorites".equals(activeFilter) && !isFavorite(item)) continue;
+                if ("continue".equals(activeFilter) && !continueItems.contains(item)) continue;
                 String title = item.optString("title", "بدون عنوان");
                 String original = item.optString("original_title", "");
                 String searchable = (title + " " + original + " " +
