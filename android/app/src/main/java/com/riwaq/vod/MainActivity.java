@@ -675,8 +675,12 @@ public final class MainActivity extends AppCompatActivity {
         releasePlayer();
         root = baseLayout();
 
-        Button back = actionButton("رجوع إلى المكتبة");
-        back.setOnClickListener(v -> { selectedItem = null; showLibrary(); });
+        JSONObject parentSeries = findParentSeries(item);
+        Button back = actionButton(parentSeries != null ? "العودة إلى المسلسل" : "رجوع إلى المكتبة");
+        back.setOnClickListener(v -> {
+            if (parentSeries != null) showDetails(parentSeries);
+            else { selectedItem = null; showLibrary(); }
+        });
         root.addView(back, matchWrap());
 
         ScrollView detailsScroll = new ScrollView(this);
@@ -733,18 +737,29 @@ public final class MainActivity extends AppCompatActivity {
         root.post(() -> (playable ? play : back).requestFocus());
     }
 
+    private JSONObject findParentSeries(JSONObject episode) {
+        if (!"episode".equals(episode.optString("type", ""))) return null;
+        String seriesId = episode.optString("series_id", "").trim();
+        if (seriesId.isEmpty()) return null;
+        for (JSONObject candidate : allItems) {
+            if ("series".equals(candidate.optString("type", "")) &&
+                    seriesId.equals(candidate.optString("id", "").trim())) return candidate;
+        }
+        return null;
+    }
+
     private void addSeriesEpisodes(LinearLayout details, JSONObject series) {
         String seriesOriginal = series.optString("original_title", "").trim();
         String seriesTitle = series.optString("title", "").trim();
+        String seriesId = series.optString("id", "").trim();
         List<JSONObject> episodes = new ArrayList<>();
         for (JSONObject candidate : allItems) {
             if (!"episode".equals(candidate.optString("type", ""))) continue;
             String episodeOriginal = candidate.optString("original_title", "").trim();
-            String seriesId = series.optString("id", "").trim();
             String linkedSeriesId = candidate.optString("series_id", "").trim();
             boolean sameSeries = !seriesId.isEmpty() && seriesId.equals(linkedSeriesId);
-            if (!sameSeries) {
-                sameSeries = !seriesOriginal.isEmpty() && seriesOriginal.equalsIgnoreCase(episodeOriginal);
+            if (!sameSeries && !seriesOriginal.isEmpty()) {
+                sameSeries = seriesOriginal.equalsIgnoreCase(episodeOriginal);
             }
             if (!sameSeries && !seriesTitle.isEmpty()) {
                 sameSeries = seriesTitle.equalsIgnoreCase(candidate.optString("series_title", "").trim());
@@ -754,7 +769,7 @@ public final class MainActivity extends AppCompatActivity {
 
         TextView sectionTitle = heading("المواسم والحلقات");
         LinearLayout.LayoutParams sectionParams = matchWrap();
-        sectionParams.topMargin = dp(18);
+        sectionParams.topMargin = dp(20);
         details.addView(sectionTitle, sectionParams);
 
         if (episodes.isEmpty()) {
@@ -769,20 +784,54 @@ public final class MainActivity extends AppCompatActivity {
         });
 
         int activeSeason = -1;
+        LinearLayout seasonCard = null;
         for (JSONObject episode : episodes) {
             int season = episode.optInt("season_number", 1);
             int number = episode.optInt("episode_number", 0);
             if (season != activeSeason) {
                 activeSeason = season;
-                TextView seasonHeading = body("الموسم " + season);
-                LinearLayout.LayoutParams seasonParams = matchWrap();
-                seasonParams.topMargin = dp(10);
-                details.addView(seasonHeading, seasonParams);
+                seasonCard = new LinearLayout(this);
+                seasonCard.setOrientation(LinearLayout.VERTICAL);
+                seasonCard.setPadding(dp(12), dp(8), dp(12), dp(10));
+                seasonCard.setBackground(cardBackground(false));
+                LinearLayout.LayoutParams cardParams = matchWrap();
+                cardParams.topMargin = dp(12);
+                details.addView(seasonCard, cardParams);
+
+                TextView seasonHeading = heading("الموسم " + season);
+                seasonHeading.setTextSize(19);
+                seasonCard.addView(seasonHeading, matchWrap());
+                int count = 0;
+                for (JSONObject candidate : episodes) {
+                    if (candidate.optInt("season_number", 1) == season) count++;
+                }
+                TextView seasonMeta = body(count + (count == 1 ? " حلقة" : " حلقات"));
+                seasonMeta.setTextSize(12);
+                seasonMeta.setTextColor(0xFF9AA3B2);
+                seasonCard.addView(seasonMeta, matchWrap());
             }
-            String episodeTitle = episode.optString("title", "الحلقة " + number);
-            Button episodeButton = actionButton("الحلقة " + number + "  •  " + episodeTitle);
-            episodeButton.setOnClickListener(v -> showDetails(episode));
-            details.addView(episodeButton, matchWrap());
+
+            final JSONObject selectedEpisode = episode;
+            String episodeTitle = episode.optString("title", "").trim();
+            if (episodeTitle.isEmpty()) episodeTitle = "الحلقة " + number;
+            String label = String.format(Locale.getDefault(), "%02d  •  %s", number, episodeTitle);
+            Button episodeButton = actionButton(label);
+            episodeButton.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            episodeButton.setPadding(dp(14), dp(8), dp(14), dp(8));
+            episodeButton.setMinHeight(dp(58));
+            episodeButton.setTextSize(15);
+            LinearLayout.LayoutParams episodeParams = matchWrap();
+            episodeParams.topMargin = dp(6);
+            seasonCard.addView(episodeButton, episodeParams);
+
+            String synopsis = episode.optString("synopsis", "").trim();
+            if (!synopsis.isEmpty()) {
+                TextView summary = body(synopsis);
+                summary.setTextSize(12);
+                summary.setMaxLines(2);
+                seasonCard.addView(summary, matchWrap());
+            }
+            episodeButton.setOnClickListener(v -> showDetails(selectedEpisode));
         }
     }
 
