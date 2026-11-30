@@ -222,14 +222,49 @@ public final class MainActivity extends AppCompatActivity {
             }
             if (resultsContainer != null) {
                 renderItems(resultsContainer);
-                resultsContainer.post(() -> {
-                    if (resultsContainer.getChildCount() > 0) resultsContainer.getChildAt(0).requestFocus();
-                });
+                resultsContainer.post(() -> focusFirstContentView(resultsContainer));
             }
         });
         LinearLayout.LayoutParams params = matchWrap();
         params.topMargin = dp(5);
         navigation.addView(button, params);
+    }
+
+    private void focusFirstContentView(View view) {
+        if (view == null) return;
+        if (view.isFocusable() && view.isEnabled() && view.getVisibility() == View.VISIBLE) {
+            view.requestFocus();
+            return;
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (child.isFocusable() && child.isEnabled() && child.getVisibility() == View.VISIBLE) {
+                    child.requestFocus();
+                    return;
+                }
+                if (child instanceof android.view.ViewGroup) {
+                    View focused = findFocusableDescendant((android.view.ViewGroup) child);
+                    if (focused != null) {
+                        focused.requestFocus();
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    private View findFocusableDescendant(android.view.ViewGroup group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child.isFocusable() && child.isEnabled() && child.getVisibility() == View.VISIBLE) return child;
+            if (child instanceof android.view.ViewGroup) {
+                View nested = findFocusableDescendant((android.view.ViewGroup) child);
+                if (nested != null) return nested;
+            }
+        }
+        return null;
     }
 
     private void renderItems(LinearLayout results) {
