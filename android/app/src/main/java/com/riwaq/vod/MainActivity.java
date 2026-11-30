@@ -238,7 +238,9 @@ public final class MainActivity extends AppCompatActivity {
         Button back = actionButton("رجوع إلى المكتبة");
         back.setOnClickListener(v -> { selectedItem = null; showLibrary(); });
         root.addView(back, matchWrap());
-        TextView title = heading(item.optString("title", "تفاصيل العمل"));
+        String detailTitle = "episode".equals(item.optString("type", "")) && !item.optString("original_title", "").isEmpty()
+            ? item.optString("original_title") : item.optString("title", "تفاصيل العمل");
+        TextView title = heading(detailTitle);
         root.addView(title, matchWrap());
         String original = item.optString("original_title", "");
         if (!original.isEmpty()) root.addView(body("العنوان الأصلي: " + original), matchWrap());
@@ -297,6 +299,15 @@ public final class MainActivity extends AppCompatActivity {
         Uri uri = Uri.parse(raw.trim());
         String scheme = uri.getScheme();
         return uri.getHost() != null && ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme));
+    }
+
+    private boolean hasGenre(JSONObject item, String expected) {
+        JSONArray genres = item.optJSONArray("genres");
+        if (genres == null) return false;
+        for (int i = 0; i < genres.length(); i++) {
+            if (expected.equalsIgnoreCase(genres.optString(i))) return true;
+        }
+        return false;
     }
 
     private String join(JSONArray array) {
