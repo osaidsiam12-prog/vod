@@ -379,7 +379,11 @@ public final class MainActivity extends AppCompatActivity {
             for (JSONObject item : allItems) {
                 String title = item.optString("title", "بدون عنوان");
                 String original = item.optString("original_title", "");
-                String searchable = (title + " " + original + " " + item.optString("synopsis", "")).toLowerCase(new Locale("ar"));
+                String searchable = (title + " " + original + " " +
+                    item.optString("synopsis", "") + " " + typeArabic(item.optString("type", "")) + " " +
+                    item.optString("year", "") + " " + join(item.optJSONArray("genres")) + " " +
+                    join(item.optJSONArray("country")) + " " + item.optString("source_name", ""))
+                    .toLowerCase(new Locale("ar"));
                 if (!searchable.contains(query)) continue;
                 searchMatches.add(item);
             }
