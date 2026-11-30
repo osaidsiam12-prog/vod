@@ -689,52 +689,132 @@ public final class MainActivity extends AppCompatActivity {
         detailsScroll.setFocusable(false);
         LinearLayout details = new LinearLayout(this);
         details.setOrientation(LinearLayout.VERTICAL);
-        details.setPadding(0, dp(8), 0, dp(20));
+        details.setPadding(0, dp(8), 0, dp(22));
         detailsScroll.addView(details);
         root.addView(detailsScroll, new LinearLayout.LayoutParams(-1, 0, 1f));
 
-        String detailTitle = "episode".equals(item.optString("type", "")) && !item.optString("original_title", "").isEmpty()
+        String type = item.optString("type", "");
+        String detailTitle = "episode".equals(type) && !item.optString("original_title", "").isEmpty()
             ? item.optString("original_title") : item.optString("title", "تفاصيل العمل");
-        ImageView detailPoster = new ImageView(this);
-        detailPoster.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        detailPoster.setBackgroundColor(0xFF202737);
-        bindPoster(detailPoster, item.optString("poster", ""));
-        LinearLayout.LayoutParams detailPosterParams = new LinearLayout.LayoutParams(-1, dp(250));
-        detailPosterParams.bottomMargin = dp(12);
-        details.addView(detailPoster, detailPosterParams);
-
-        TextView title = heading(detailTitle);
-        details.addView(title, matchWrap());
-        String original = item.optString("original_title", "");
-        if (!original.isEmpty()) details.addView(body("العنوان الأصلي: " + original), matchWrap());
-        if (item.has("year")) details.addView(body("السنة: " + item.optString("year")), matchWrap());
-        details.addView(body("النوع: " + typeArabic(item.optString("type", ""))), matchWrap());
-        if (item.has("season_number")) details.addView(body("الموسم: " + item.optInt("season_number")), matchWrap());
-        if (item.has("episode_number")) details.addView(body("الحلقة: " + item.optInt("episode_number")), matchWrap());
-        details.addView(body("التصنيفات: " + join(item.optJSONArray("genres"))), matchWrap());
-        details.addView(body("بلد الإنتاج: " + join(item.optJSONArray("country"))), matchWrap());
-        details.addView(body("الملخص: " + (item.optString("synopsis").isEmpty() ? "لا يوجد ملخص متاح." : item.optString("synopsis"))), matchWrap());
-        details.addView(body("المصدر: " + item.optString("source_name", "غير محدد")), matchWrap());
-
-        if ("series".equals(item.optString("type", ""))) {
-            addSeriesEpisodes(details, item);
-        }
-
+        String synopsisText = item.optString("synopsis", "").trim();
         boolean playable = item.optBoolean("stream_authorized", false) &&
             isDirectHttpUrl(item.optString("stream_url", ""));
-        Button play = actionButton(playable ? "تشغيل الآن" : "لا يتوفر رابط تشغيل معتمد");
+
+        // Cinematic title panel: artwork first, with readable title and synopsis overlay.
+        FrameLayout hero = new FrameLayout(this);
+        hero.setBackground(cardBackground(false));
+        hero.setClipToOutline(true);
+        ImageView heroPoster = new ImageView(this);
+        heroPoster.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        heroPoster.setBackgroundColor(0xFF202737);
+        bindPoster(heroPoster, item.optString("poster", ""));
+        hero.addView(heroPoster, new FrameLayout.LayoutParams(-1, dp(286)));
+
+        LinearLayout heroShade = new LinearLayout(this);
+        heroShade.setOrientation(LinearLayout.VERTICAL);
+        heroShade.setGravity(Gravity.BOTTOM);
+        heroShade.setPadding(dp(18), dp(52), dp(18), dp(16));
+        GradientDrawable shade = new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
+            new int[] { 0xF510131D, 0xB510131D, 0x0010131D });
+        heroShade.setBackground(shade);
+        FrameLayout.LayoutParams shadeParams = new FrameLayout.LayoutParams(-1, -1);
+        hero.addView(heroShade, shadeParams);
+
+        TextView eyebrow = body(typeArabic(type).toUpperCase(new Locale("ar")));
+        eyebrow.setTextSize(12);
+        eyebrow.setTypeface(null, Typeface.BOLD);
+        eyebrow.setTextColor(0xFFD8B77A);
+        heroShade.addView(eyebrow, matchWrap());
+        TextView title = heading(detailTitle);
+        title.setTextSize(27);
+        title.setTextColor(0xFFFFFFFF);
+        heroShade.addView(title, matchWrap());
+        if (!synopsisText.isEmpty()) {
+            TextView heroSummary = body(synopsisText);
+            heroSummary.setTextSize(13);
+            heroSummary.setMaxLines(3);
+            heroSummary.setTextColor(0xFFE4E8EF);
+            heroShade.addView(heroSummary, matchWrap());
+        }
+        LinearLayout.LayoutParams heroParams = matchWrap();
+        heroParams.bottomMargin = dp(14);
+        details.addView(hero, heroParams);
+
+        // Compact metadata strip for quick scanning on a TV screen.
+        LinearLayout metadata = new LinearLayout(this);
+        metadata.setOrientation(LinearLayout.HORIZONTAL);
+        metadata.setGravity(Gravity.CENTER_VERTICAL);
+        metadata.setPadding(dp(12), dp(10), dp(12), dp(10));
+        metadata.setBackground(cardBackground(false));
+        if (item.has("year")) addMetadataValue(metadata, "السنة", item.optString("year"));
+        addMetadataValue(metadata, "النوع", typeArabic(type));
+        if (item.has("season_number")) addMetadataValue(metadata, "الموسم", String.valueOf(item.optInt("season_number")));
+        if (item.has("episode_number")) addMetadataValue(metadata, "الحلقة", String.valueOf(item.optInt("episode_number")));
+        LinearLayout.LayoutParams metadataParams = matchWrap();
+        metadataParams.bottomMargin = dp(12);
+        details.addView(metadata, metadataParams);
+
+        String original = item.optString("original_title", "").trim();
+        if (!original.isEmpty() && !original.equalsIgnoreCase(detailTitle)) {
+            TextView originalTitle = body("العنوان الأصلي: " + original);
+            originalTitle.setTextColor(0xFFB8C1D0);
+            details.addView(originalTitle, matchWrap());
+        }
+        String genres = join(item.optJSONArray("genres"));
+        String countries = join(item.optJSONArray("country"));
+        if (!"غير محدد".equals(genres)) details.addView(body("التصنيفات  •  " + genres), matchWrap());
+        if (!"غير محدد".equals(countries)) details.addView(body("بلد الإنتاج  •  " + countries), matchWrap());
+
+        if (!synopsisText.isEmpty()) {
+            TextView synopsisHeading = heading("القصة");
+            synopsisHeading.setTextSize(19);
+            LinearLayout.LayoutParams synopsisHeadingParams = matchWrap();
+            synopsisHeadingParams.topMargin = dp(12);
+            details.addView(synopsisHeading, synopsisHeadingParams);
+            TextView synopsis = body(synopsisText);
+            synopsis.setTextSize(15);
+            details.addView(synopsis, matchWrap());
+        }
+
+        if ("series".equals(type)) addSeriesEpisodes(details, item);
+
+        Button play = actionButton(playable ? "تشغيل الآن  ▶" : "معلومات العمل — لا يتوفر تشغيل معتمد");
         play.setEnabled(playable);
-        play.setOnClickListener(v -> play(item.optString("stream_url", "")));
-        details.addView(play, matchWrap());
-        TextView playbackStatus = body(playable ? "الرابط معتمد شكليًا — قد تختلف قابلية التشغيل حسب المصدر." :
-            "هذا العمل موجود في المكتبة كبيانات تعريفية فقط. لن نستخدم روابط صفحات أو ملفات خارجية غير متحققة كمصادر بث.");
-        details.addView(playbackStatus, matchWrap());
+        LinearLayout.LayoutParams playParams = matchWrap();
+        playParams.topMargin = dp(16);
+        details.addView(play, playParams);
+        if (!playable) {
+            TextView playbackStatus = body("لن نستخدم روابط صفحات أو ملفات خارجية غير متحققة كمصادر بث.");
+            playbackStatus.setTextSize(12);
+            playbackStatus.setTextColor(0xFF9AA3B2);
+            details.addView(playbackStatus, matchWrap());
+        }
+
         playerView = new PlayerView(this);
         playerView.setUseController(true);
         playerView.setFocusable(true);
         details.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
+        play.setOnClickListener(v -> play(item.optString("stream_url", "")));
         setContentView(root);
         root.post(() -> (playable ? play : back).requestFocus());
+    }
+
+    private void addMetadataValue(LinearLayout parent, String label, String value) {
+        LinearLayout cell = new LinearLayout(this);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER);
+        TextView valueView = body(value);
+        valueView.setTextSize(15);
+        valueView.setTypeface(null, Typeface.BOLD);
+        valueView.setTextColor(0xFFD8B77A);
+        valueView.setGravity(Gravity.CENTER);
+        TextView labelView = body(label);
+        labelView.setTextSize(10);
+        labelView.setTextColor(0xFF9AA3B2);
+        labelView.setGravity(Gravity.CENTER);
+        cell.addView(valueView, matchWrap());
+        cell.addView(labelView, matchWrap());
+        parent.addView(cell, new LinearLayout.LayoutParams(0, -2, 1f));
     }
 
     private JSONObject findParentSeries(JSONObject episode) {
