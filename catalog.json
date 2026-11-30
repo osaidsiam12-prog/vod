@@ -933,8 +933,8 @@
       "metadata_provider": "Apple TV / Google Play"
     },
     {
-      "id": "solo-leveling-episode-unidentified",
-      "title": "حلقة مضافة — رقم غير محدد",
+      "id": "solo-leveling-s1-e1",
+      "title": "سولو ليفلينغ — الموسم الأول، الحلقة 1",
       "original_title": "Solo Leveling",
       "type": "episode",
       "year": 2024,
@@ -953,13 +953,15 @@
       "subtitle_language": [],
       "subtitle_status": "unknown",
       "poster": null,
-      "synopsis": "أُضيف سجل الحلقة بناءً على رابط HLS الذي قدمه المستخدم؛ لم يتحدد رقم الموسم أو الحلقة من الرابط وحده.",
+      "synopsis": "الحلقة الأولى من الموسم الأول من أنمي Solo Leveling.",
       "source_name": "رابط HLS مؤقت مقدم من المستخدم",
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-30",
-      "availability_status": "signed_stream_url_not_saved",
-      "series_id": "solo-leveling-2024"
+      "availability_status": "stream_link_not_saved",
+      "series_id": "solo-leveling-2024",
+      "season_number": 1,
+      "episode_number": 1
     }
   ]
 }
