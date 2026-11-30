@@ -1,0 +1,18 @@
+# Local Android / Gradle configuration
+local.properties
+**/local.properties
+.gradle/
+**/.gradle/
+**/build/
+
+# Supabase and Cloudflare credentials
+.env
+.env.*
+!.env.example
+.supabase/
+.wrangler/
+
+# Node / Python tooling
+node_modules/
+__pycache__/
+*.py[cod]
