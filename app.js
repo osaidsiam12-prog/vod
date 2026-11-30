@@ -37,8 +37,8 @@
   function render() {
     const q = search.value.trim().toLocaleLowerCase("ar");
     const sourceItems = filter === "continue" ? resumeItems() : items;
-    const shown = sortItems(sourceItems.filter(x => (filter === "all" || filter === "continue" || (filter === "favorites" ? isFavorite(x) : x.type === filter)) &&
-      [x.title,x.original_title,list(x.genres),list(x.country)].join(" ").toLocaleLowerCase("ar").includes(q)));
+    const shown = (filter === "continue" ? sourceItems : sortItems(sourceItems)).filter(x => (filter === "all" || filter === "continue" || (filter === "favorites" ? isFavorite(x) : x.type === filter)) &&
+      [x.title,x.original_title,list(x.genres),list(x.country)].join(" ").toLocaleLowerCase("ar").includes(q));
     count.textContent = shown.length + " عمل";
     if (!shown.length) { grid.innerHTML = '<div class="empty">لا توجد نتائج مطابقة. جرّب كلمة بحث أخرى.</div>'; return; }
     grid.innerHTML = shown.map(x => {
