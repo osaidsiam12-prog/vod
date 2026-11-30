@@ -10,8 +10,13 @@ import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
 import android.graphics.Typeface;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.util.LruCache;
 import android.graphics.drawable.GradientDrawable;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.HorizontalScrollView;
@@ -47,6 +52,8 @@ public final class MainActivity extends AppCompatActivity {
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService posterIo = Executors.newFixedThreadPool(3);
+    private final LruCache<String, Bitmap> posterCache = new LruCache<>(24);
     private final List<JSONObject> allItems = new ArrayList<>();
     private LinearLayout root;
     private EditText searchInput;
@@ -385,29 +392,45 @@ public final class MainActivity extends AppCompatActivity {
         cover.setCornerRadius(dp(9));
         cover.setStroke(dp(1), 0xFF66758B);
 
-        LinearLayout poster = new LinearLayout(this);
-        poster.setOrientation(LinearLayout.VERTICAL);
-        poster.setGravity(Gravity.CENTER);
-        poster.setPadding(dp(8), dp(8), dp(8), dp(8));
-        poster.setBackground(cover);
+        FrameLayout posterFrame = new FrameLayout(this);
+        posterFrame.setBackground(cover);
+        posterFrame.setClipToOutline(true);
+        ImageView posterImage = new ImageView(this);
+        posterImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        posterImage.setBackground(cover);
+        posterFrame.addView(posterImage, new FrameLayout.LayoutParams(-1, -1));
+        String posterUrl = item.optString("poster", "");
+        bindPoster(posterImage, posterUrl);
+
+        LinearLayout posterOverlay = new LinearLayout(this);
+        posterOverlay.setOrientation(LinearLayout.VERTICAL);
+        posterOverlay.setGravity(Gravity.CENTER);
+        posterOverlay.setPadding(dp(8), dp(8), dp(8), dp(8));
+        GradientDrawable overlay = new GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[] {0x66101820, 0x22101820, 0xCC101820});
+        overlay.setCornerRadius(dp(9));
+        posterOverlay.setBackground(overlay);
         TextView logo = body("رِواق  •  " + typeArabic(type));
-        logo.setTextColor(0xFFD8B77A);
+        logo.setTextColor(0xFFFFE0A1);
         logo.setTextSize(10);
         logo.setGravity(Gravity.CENTER);
         logo.setTypeface(null, Typeface.BOLD);
-        poster.addView(logo, matchWrap());
+        posterOverlay.addView(logo, matchWrap());
         TextView posterTitle = heading(title);
         posterTitle.setTextColor(0xFFFFFFFF);
         posterTitle.setTextSize(15);
         posterTitle.setGravity(Gravity.CENTER);
         posterTitle.setMaxLines(4);
-        poster.addView(posterTitle, new LinearLayout.LayoutParams(-1, 0, 1f));
+        posterOverlay.addView(posterTitle, new LinearLayout.LayoutParams(-1, 0, 1f));
         TextView year = body(item.has("year") ? item.optString("year") : "اكتشف الآن");
         year.setTextSize(11);
+        year.setTextColor(0xFFFFFFFF);
         year.setGravity(Gravity.CENTER);
-        poster.addView(year, matchWrap());
+        posterOverlay.addView(year, matchWrap());
+        posterFrame.addView(posterOverlay, new FrameLayout.LayoutParams(-1, -1));
 
-        card.addView(poster, new LinearLayout.LayoutParams(-1, dp(148)));
+        card.addView(posterFrame, new LinearLayout.LayoutParams(-1, dp(148)));
         TextView name = body(title);
         name.setTextSize(12);
         name.setTypeface(null, Typeface.BOLD);
@@ -431,6 +454,45 @@ public final class MainActivity extends AppCompatActivity {
                 new android.graphics.Rect(0, 0, card.getWidth(), card.getHeight()), true));
         });
         return card;
+    }
+
+    private void bindPoster(ImageView image, String rawUrl) {
+        if (image == null) return;
+        String url = rawUrl == null ? "" : rawUrl.trim();
+        image.setTag(url);
+        if (url.isEmpty() || !url.startsWith("https://")) return;
+        Bitmap cached = posterCache.get(url);
+        if (cached != null) {
+            image.setImageBitmap(cached);
+            return;
+        }
+        posterIo.execute(() -> {
+            HttpURLConnection connection = null;
+            Bitmap bitmap = null;
+            try {
+                connection = (HttpURLConnection) new URL(url).openConnection();
+                connection.setConnectTimeout(8000);
+                connection.setReadTimeout(10000);
+                connection.setInstanceFollowRedirects(true);
+                connection.setRequestProperty("User-Agent", "Riwaq-Android/1.0");
+                if (connection.getResponseCode() == HttpURLConnection.HTTP_OK) {
+                    try (InputStream input = connection.getInputStream()) {
+                        bitmap = BitmapFactory.decodeStream(input);
+                    }
+                }
+            } catch (Exception ignored) {
+                // Keep the designed fallback cover when a poster is unavailable.
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+            if (bitmap != null) {
+                posterCache.put(url, bitmap);
+                Bitmap result = bitmap;
+                main.post(() -> {
+                    if (url.equals(image.getTag())) image.setImageBitmap(result);
+                });
+            }
+        });
     }
 
     private View itemCard(JSONObject item) {
@@ -665,6 +727,7 @@ public final class MainActivity extends AppCompatActivity {
     @Override protected void onDestroy() {
         releasePlayer();
         io.shutdownNow();
+        posterIo.shutdownNow();
         super.onDestroy();
     }
 }
