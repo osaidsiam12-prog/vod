@@ -732,9 +732,12 @@ public final class MainActivity extends AppCompatActivity {
         card.addView(body(kind + year), matchWrap());
         String synopsis = item.optString("synopsis", "");
         if (!synopsis.isEmpty()) card.addView(body(synopsis), matchWrap());
-        boolean playable = item.optBoolean("stream_authorized", false) &&
+        boolean directPlayable = item.optBoolean("stream_authorized", false) &&
             isDirectHttpUrl(item.optString("stream_url", ""));
-        card.addView(body(playable ? "متاح للتشغيل" : "معلومات العمل فقط — لا يوجد رابط تشغيل معتمد"), matchWrap());
+        boolean cloudPlayable = "episode".equals(type) && item.optBoolean("stream_authorized", false)
+            && !BuildConfig.MEDIA_GATEWAY_URL.isEmpty();
+        boolean playable = directPlayable || cloudPlayable;
+        card.addView(body(cloudPlayable ? "متاح بعد تسجيل الدخول" : (playable ? "متاح للتشغيل" : "معلومات العمل فقط — لا يوجد رابط تشغيل معتمد")), matchWrap());
         card.setOnClickListener(v -> { lastFocusedItemId = item.optString("id", ""); showDetails(item); });
         card.setOnFocusChangeListener((v, focused) -> {
             if (focused) lastFocusedItemId = item.optString("id", "");
@@ -779,8 +782,11 @@ public final class MainActivity extends AppCompatActivity {
         String detailTitle = "episode".equals(type) && !item.optString("original_title", "").isEmpty()
             ? item.optString("original_title") : item.optString("title", "تفاصيل العمل");
         String synopsisText = item.optString("synopsis", "").trim();
-        boolean playable = item.optBoolean("stream_authorized", false) &&
+        boolean directPlayable = item.optBoolean("stream_authorized", false) &&
             isDirectHttpUrl(item.optString("stream_url", ""));
+        boolean cloudPlayable = "episode".equals(type) && item.optBoolean("stream_authorized", false)
+            && !BuildConfig.MEDIA_GATEWAY_URL.isEmpty();
+        boolean playable = directPlayable || cloudPlayable;
 
         // Cinematic title panel: artwork first, with readable title and synopsis overlay.
         FrameLayout hero = new FrameLayout(this);
@@ -887,7 +893,10 @@ public final class MainActivity extends AppCompatActivity {
         playerView.setUseController(true);
         playerView.setFocusable(true);
         details.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
-        play.setOnClickListener(v -> play(item.optString("stream_url", "")));
+        play.setOnClickListener(v -> {
+            if (directPlayable) play(item.optString("stream_url", ""));
+            else if (cloudPlayable) showCloudPlaybackLogin(item, play);
+        });
         setContentView(root);
         root.post(() -> (playable ? play : back).requestFocus());
     }
@@ -1016,8 +1025,7 @@ public final class MainActivity extends AppCompatActivity {
         List<JSONObject> saved = new ArrayList<>();
         for (JSONObject item : allItems) {
             String id = item.optString("id", "").trim();
-            if (id.isEmpty() || !item.optBoolean("stream_authorized", false) ||
-                    !isDirectHttpUrl(item.optString("stream_url", ""))) continue;
+            if (id.isEmpty() || !item.optBoolean("stream_authorized", false)) continue;
             long position = playbackPrefs().getLong("position_ms_" + id, 0L);
             long duration = playbackPrefs().getLong("duration_ms_" + id, 0L);
             if (position > 0 && (duration <= 0 || position < duration)) saved.add(item);
@@ -1037,7 +1045,6 @@ public final class MainActivity extends AppCompatActivity {
         if (player == null || playingItem == null || !player.isCurrentMediaItemSeekable()) return;
         String id = playingItem.optString("id", "").trim();
         if (id.isEmpty() || !playingItem.optBoolean("stream_authorized", false) ||
-                !isDirectHttpUrl(playingItem.optString("stream_url", "")) ||
                 player.getPlaybackState() != Player.STATE_READY) return;
         long position = player.getCurrentPosition();
         long duration = player.getDuration();
@@ -1107,6 +1114,123 @@ public final class MainActivity extends AppCompatActivity {
         player.setMediaItem(MediaItem.fromUri(Uri.parse(raw)));
         player.prepare();
         player.play();
+    }
+
+    private void showCloudPlaybackLogin(JSONObject item, Button playButton) {
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(20), dp(8), dp(20), dp(4));
+        EditText email = new EditText(this);
+        email.setSingleLine(true);
+        email.setHint("البريد الإلكتروني لحساب رِواق");
+        email.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        EditText password = new EditText(this);
+        password.setSingleLine(true);
+        password.setHint("كلمة المرور");
+        password.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        form.addView(email, matchWrap());
+        form.addView(password, matchWrap());
+
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("تسجيل الدخول للتشغيل")
+            .setMessage("أدخل بيانات حساب Supabase التجريبي للحصول على رابط بث مؤقت. لن تُحفظ كلمة المرور.")
+            .setView(form)
+            .setNegativeButton("إلغاء", (d, which) -> d.dismiss())
+            .setPositiveButton("تسجيل الدخول والتشغيل", null)
+            .create();
+        dialog.setOnShowListener(ignored -> dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+            .setOnClickListener(v -> {
+                String emailValue = email.getText().toString().trim();
+                String passwordValue = password.getText().toString();
+                if (emailValue.isEmpty() || passwordValue.isEmpty()) {
+                    Toast.makeText(this, "أدخل البريد الإلكتروني وكلمة المرور", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+                playButton.setEnabled(false);
+                io.execute(() -> {
+                    try {
+                        String accessToken = authenticateForPlayback(emailValue, passwordValue);
+                        String mediaUrl = requestAuthorizedMediaUrl(item.optString("id", ""), accessToken);
+                        main.post(() -> {
+                            if (dialog.isShowing()) dialog.dismiss();
+                            playButton.setEnabled(true);
+                            play(mediaUrl);
+                        });
+                    } catch (Exception error) {
+                        String message = error.getMessage() == null ? "تعذر الحصول على رابط التشغيل" : error.getMessage();
+                        main.post(() -> {
+                            if (dialog.isShowing()) dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setEnabled(true);
+                            playButton.setEnabled(true);
+                            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+                        });
+                    }
+                });
+            }));
+        dialog.show();
+    }
+
+    private String authenticateForPlayback(String email, String password) throws Exception {
+        JSONObject payload = new JSONObject();
+        payload.put("email", email);
+        payload.put("password", password);
+        JSONObject response = new JSONObject(postJson(
+            BuildConfig.SUPABASE_URL.replaceAll("/+$", "") + "/auth/v1/token?grant_type=password",
+            payload, null));
+        String token = response.optString("access_token", "");
+        if (token.isEmpty()) throw new IllegalStateException("لم يُرجع خادم المصادقة رمز جلسة صالحًا");
+        return token;
+    }
+
+    private String requestAuthorizedMediaUrl(String catalogItemId, String accessToken) throws Exception {
+        String encodedItemId = java.net.URLEncoder.encode(catalogItemId, "UTF-8");
+        JSONObject issued = new JSONObject(postJson(
+            BuildConfig.MEDIA_GATEWAY_URL.replaceAll("/+$", "") + "/token/item/" + encodedItemId,
+            new JSONObject(), accessToken));
+        String mediaUrl = issued.optString("url", "");
+        if (!isDirectHttpUrl(mediaUrl)) throw new IllegalStateException("بوابة البث لم تُرجع رابطًا صالحًا");
+        return mediaUrl;
+    }
+
+    private String postJson(String target, JSONObject payload, String bearer) throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) new URL(target).openConnection();
+        connection.setRequestMethod("POST");
+        connection.setDoOutput(true);
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(20000);
+        connection.setRequestProperty("Content-Type", "application/json");
+        connection.setRequestProperty("Accept", "application/json");
+        connection.setRequestProperty("apikey", BuildConfig.SUPABASE_ANON_KEY);
+        if (bearer != null) connection.setRequestProperty("Authorization", "Bearer " + bearer);
+        try {
+            byte[] bytes = payload.toString().getBytes(StandardCharsets.UTF_8);
+            connection.getOutputStream().write(bytes);
+            int code = connection.getResponseCode();
+            String body = readHttpBody(connection, code);
+            if (code < 200 || code >= 300) {
+                String message = "HTTP " + code;
+                try {
+                    JSONObject error = new JSONObject(body);
+                    message = error.optString("msg", error.optString("message", error.optString("error_description", message)));
+                } catch (Exception ignored) { }
+                throw new IllegalStateException("فشل طلب المصادقة/البث: " + message);
+            }
+            return body;
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private String readHttpBody(HttpURLConnection connection, int code) throws Exception {
+        InputStream stream = code >= 400 ? connection.getErrorStream() : connection.getInputStream();
+        if (stream == null) return "";
+        try (InputStream input = stream;
+             BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
+            StringBuilder body = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) body.append(line);
+            return body.toString();
+        }
     }
 
     private boolean isDirectHttpUrl(String raw) {
