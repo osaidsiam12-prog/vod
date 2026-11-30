@@ -183,7 +183,11 @@ public final class MainActivity extends AppCompatActivity {
             activeFilter = value;
             if (root != null) {
                 View scroll = root.getChildAt(root.getChildCount() - 1);
-                if (scroll instanceof ScrollView) renderItems((LinearLayout) ((ScrollView) scroll).getChildAt(0));
+                if (scroll instanceof ScrollView) {
+                    LinearLayout results = (LinearLayout) ((ScrollView) scroll).getChildAt(0);
+                    renderItems(results);
+                    results.post(() -> { if (results.getChildCount() > 0) results.getChildAt(0).requestFocus(); });
+                }
             }
         });
         row.addView(button, new LinearLayout.LayoutParams(0, dp(46), 1f));
@@ -259,7 +263,6 @@ public final class MainActivity extends AppCompatActivity {
         Button back = actionButton("رجوع إلى المكتبة");
         back.setOnClickListener(v -> { selectedItem = null; showLibrary(); });
         root.addView(back, matchWrap());
-        back.requestFocus();
         String detailTitle = "episode".equals(item.optString("type", "")) && !item.optString("original_title", "").isEmpty()
             ? item.optString("original_title") : item.optString("title", "تفاصيل العمل");
         TextView title = heading(detailTitle);
@@ -289,6 +292,7 @@ public final class MainActivity extends AppCompatActivity {
         playerView.setFocusable(true);
         root.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
         setContentView(root);
+        root.post(back::requestFocus);
     }
 
     private void play(String raw) {
