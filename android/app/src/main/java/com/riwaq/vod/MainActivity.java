@@ -74,6 +74,8 @@ public final class MainActivity extends AppCompatActivity {
     private Button activeNavButton;
     private String activeFilter = "all";
     private JSONObject selectedItem;
+    private String lastFocusedItemId = "";
+    private String lastSearchQuery = "";
     private ExoPlayer player;
     private PlayerView playerView;
 
@@ -225,6 +227,7 @@ public final class MainActivity extends AppCompatActivity {
         resultsContainer = results;
 
         refreshSearchSuggestions();
+        if (!lastSearchQuery.isEmpty()) searchInput.setText(lastSearchQuery);
         searchInput.addTextChangedListener(new android.text.TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) { renderItems(resultsContainer); }
@@ -233,7 +236,9 @@ public final class MainActivity extends AppCompatActivity {
         renderItems(results);
         setContentView(root);
         root.post(() -> {
-            if (navigation.getChildCount() > 2) navigation.getChildAt(2).requestFocus();
+            View restore = lastFocusedItemId.isEmpty() ? null : results.findViewWithTag(lastFocusedItemId);
+            if (restore != null && restore.isFocusable()) restore.requestFocus();
+            else if (navigation.getChildCount() > 2) navigation.getChildAt(2).requestFocus();
         });
     }
 
@@ -474,6 +479,7 @@ public final class MainActivity extends AppCompatActivity {
         card.setFocusable(true);
         card.setFocusableInTouchMode(false);
         card.setClickable(true);
+        card.setTag(item.optString("id", ""));
 
         String title = item.optString("title", "بدون عنوان");
         String type = item.optString("type", "");
@@ -543,8 +549,9 @@ public final class MainActivity extends AppCompatActivity {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(158), dp(218));
         params.setMargins(0, 0, dp(10), dp(4));
         card.setLayoutParams(params);
-        card.setOnClickListener(v -> showDetails(item));
+        card.setOnClickListener(v -> { lastFocusedItemId = item.optString("id", ""); showDetails(item); });
         card.setOnFocusChangeListener((v, focused) -> {
+            if (focused) lastFocusedItemId = item.optString("id", "");
             card.setBackground(cardBackground(focused));
             card.animate().scaleX(focused ? 1.055f : 1f).scaleY(focused ? 1.055f : 1f).setDuration(120).start();
             if (focused) card.post(() -> card.requestRectangleOnScreen(
@@ -625,6 +632,7 @@ public final class MainActivity extends AppCompatActivity {
         card.setFocusableInTouchMode(false);
         card.setMinimumHeight(dp(118));
         card.setClickable(true);
+        card.setTag(item.optString("id", ""));
         String type = item.optString("type", "");
         String kind = "movie".equals(type) ? "فيلم" : ("episode".equals(type) ? "حلقة" : "مسلسل");
         String year = item.has("year") ? " • " + item.optString("year") : "";
@@ -641,8 +649,9 @@ public final class MainActivity extends AppCompatActivity {
         boolean playable = item.optBoolean("stream_authorized", false) &&
             isDirectHttpUrl(item.optString("stream_url", ""));
         card.addView(body(playable ? "متاح للتشغيل" : "معلومات العمل فقط — لا يوجد رابط تشغيل معتمد"), matchWrap());
-        card.setOnClickListener(v -> showDetails(item));
+        card.setOnClickListener(v -> { lastFocusedItemId = item.optString("id", ""); showDetails(item); });
         card.setOnFocusChangeListener((v, focused) -> {
+            if (focused) lastFocusedItemId = item.optString("id", "");
             card.setBackground(cardBackground(focused));
             card.animate().scaleX(focused ? 1.035f : 1f).scaleY(focused ? 1.035f : 1f)
                 .setDuration(120).start();
@@ -657,6 +666,8 @@ public final class MainActivity extends AppCompatActivity {
 
     private void showDetails(JSONObject item) {
         selectedItem = item;
+        lastFocusedItemId = item.optString("id", lastFocusedItemId);
+        if (searchInput != null) lastSearchQuery = searchInput.getText().toString();
         releasePlayer();
         root = baseLayout();
 
