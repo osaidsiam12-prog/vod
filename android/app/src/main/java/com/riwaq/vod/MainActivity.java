@@ -712,6 +712,10 @@ public final class MainActivity extends AppCompatActivity {
         details.addView(body("الملخص: " + (item.optString("synopsis").isEmpty() ? "لا يوجد ملخص متاح." : item.optString("synopsis"))), matchWrap());
         details.addView(body("المصدر: " + item.optString("source_name", "غير محدد")), matchWrap());
 
+        if ("series".equals(item.optString("type", ""))) {
+            addSeriesEpisodes(details, item);
+        }
+
         boolean playable = item.optBoolean("stream_authorized", false) &&
             isDirectHttpUrl(item.optString("stream_url", ""));
         Button play = actionButton(playable ? "تشغيل الآن" : "لا يتوفر رابط تشغيل معتمد");
@@ -727,6 +731,54 @@ public final class MainActivity extends AppCompatActivity {
         details.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
         setContentView(root);
         root.post(() -> (playable ? play : back).requestFocus());
+    }
+
+    private void addSeriesEpisodes(LinearLayout details, JSONObject series) {
+        String seriesOriginal = series.optString("original_title", "").trim();
+        String seriesTitle = series.optString("title", "").trim();
+        List<JSONObject> episodes = new ArrayList<>();
+        for (JSONObject candidate : allItems) {
+            if (!"episode".equals(candidate.optString("type", ""))) continue;
+            String episodeOriginal = candidate.optString("original_title", "").trim();
+            boolean sameSeries = !seriesOriginal.isEmpty() && seriesOriginal.equalsIgnoreCase(episodeOriginal);
+            if (!sameSeries && !seriesTitle.isEmpty()) {
+                sameSeries = seriesTitle.equalsIgnoreCase(candidate.optString("series_title", "").trim());
+            }
+            if (sameSeries) episodes.add(candidate);
+        }
+
+        TextView sectionTitle = heading("المواسم والحلقات");
+        LinearLayout.LayoutParams sectionParams = matchWrap();
+        sectionParams.topMargin = dp(18);
+        details.addView(sectionTitle, sectionParams);
+
+        if (episodes.isEmpty()) {
+            details.addView(body("لم تُضف حلقات لهذا المسلسل بعد."), matchWrap());
+            return;
+        }
+
+        Collections.sort(episodes, (left, right) -> {
+            int seasonCompare = Integer.compare(left.optInt("season_number", 1), right.optInt("season_number", 1));
+            if (seasonCompare != 0) return seasonCompare;
+            return Integer.compare(left.optInt("episode_number", 0), right.optInt("episode_number", 0));
+        });
+
+        int activeSeason = -1;
+        for (JSONObject episode : episodes) {
+            int season = episode.optInt("season_number", 1);
+            int number = episode.optInt("episode_number", 0);
+            if (season != activeSeason) {
+                activeSeason = season;
+                TextView seasonHeading = body("الموسم " + season);
+                LinearLayout.LayoutParams seasonParams = matchWrap();
+                seasonParams.topMargin = dp(10);
+                details.addView(seasonHeading, seasonParams);
+            }
+            String episodeTitle = episode.optString("title", "الحلقة " + number);
+            Button episodeButton = actionButton("الحلقة " + number + "  •  " + episodeTitle);
+            episodeButton.setOnClickListener(v -> showDetails(episode));
+            details.addView(episodeButton, matchWrap());
+        }
     }
 
     private void play(String raw) {
