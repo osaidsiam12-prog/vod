@@ -476,37 +476,49 @@ public final class MainActivity extends AppCompatActivity {
         selectedItem = item;
         releasePlayer();
         root = baseLayout();
+
         Button back = actionButton("رجوع إلى المكتبة");
         back.setOnClickListener(v -> { selectedItem = null; showLibrary(); });
         root.addView(back, matchWrap());
+
+        ScrollView detailsScroll = new ScrollView(this);
+        detailsScroll.setFillViewport(false);
+        detailsScroll.setSmoothScrollingEnabled(true);
+        detailsScroll.setFocusable(false);
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+        details.setPadding(0, dp(8), 0, dp(20));
+        detailsScroll.addView(details);
+        root.addView(detailsScroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+
         String detailTitle = "episode".equals(item.optString("type", "")) && !item.optString("original_title", "").isEmpty()
             ? item.optString("original_title") : item.optString("title", "تفاصيل العمل");
         TextView title = heading(detailTitle);
-        root.addView(title, matchWrap());
+        details.addView(title, matchWrap());
         String original = item.optString("original_title", "");
-        if (!original.isEmpty()) root.addView(body("العنوان الأصلي: " + original), matchWrap());
-        if (item.has("year")) root.addView(body("السنة: " + item.optString("year")), matchWrap());
-        root.addView(body("النوع: " + typeArabic(item.optString("type", ""))), matchWrap());
-        if (item.has("season_number")) root.addView(body("الموسم: " + item.optInt("season_number")), matchWrap());
-        if (item.has("episode_number")) root.addView(body("الحلقة: " + item.optInt("episode_number")), matchWrap());
-        root.addView(body("التصنيفات: " + join(item.optJSONArray("genres"))), matchWrap());
-        root.addView(body("بلد الإنتاج: " + join(item.optJSONArray("country"))), matchWrap());
-        root.addView(body("الملخص: " + (item.optString("synopsis").isEmpty() ? "لا يوجد ملخص متاح." : item.optString("synopsis"))), matchWrap());
-        root.addView(body("المصدر: " + item.optString("source_name", "غير محدد")), matchWrap());
+        if (!original.isEmpty()) details.addView(body("العنوان الأصلي: " + original), matchWrap());
+        if (item.has("year")) details.addView(body("السنة: " + item.optString("year")), matchWrap());
+        details.addView(body("النوع: " + typeArabic(item.optString("type", ""))), matchWrap());
+        if (item.has("season_number")) details.addView(body("الموسم: " + item.optInt("season_number")), matchWrap());
+        if (item.has("episode_number")) details.addView(body("الحلقة: " + item.optInt("episode_number")), matchWrap());
+        details.addView(body("التصنيفات: " + join(item.optJSONArray("genres"))), matchWrap());
+        details.addView(body("بلد الإنتاج: " + join(item.optJSONArray("country"))), matchWrap());
+        details.addView(body("الملخص: " + (item.optString("synopsis").isEmpty() ? "لا يوجد ملخص متاح." : item.optString("synopsis"))), matchWrap());
+        details.addView(body("المصدر: " + item.optString("source_name", "غير محدد")), matchWrap());
 
         boolean playable = item.optBoolean("stream_authorized", false) &&
             isDirectHttpUrl(item.optString("stream_url", ""));
         Button play = actionButton(playable ? "تشغيل الآن" : "لا يتوفر رابط تشغيل معتمد");
         play.setEnabled(playable);
         play.setOnClickListener(v -> play(item.optString("stream_url", "")));
-        root.addView(play, matchWrap());
+        details.addView(play, matchWrap());
         TextView playbackStatus = body(playable ? "الرابط معتمد شكليًا — قد تختلف قابلية التشغيل حسب المصدر." :
             "هذا العمل موجود في المكتبة كبيانات تعريفية فقط. لن نستخدم روابط صفحات أو ملفات خارجية غير متحققة كمصادر بث.");
-        root.addView(playbackStatus, matchWrap());
+        details.addView(playbackStatus, matchWrap());
         playerView = new PlayerView(this);
         playerView.setUseController(true);
         playerView.setFocusable(true);
-        root.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
+        details.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
         setContentView(root);
         root.post(back::requestFocus);
     }
