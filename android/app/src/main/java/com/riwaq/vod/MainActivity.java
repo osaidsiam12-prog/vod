@@ -110,6 +110,7 @@ public final class MainActivity extends AppCompatActivity {
                             JSONObject data = row == null ? null : row.optJSONObject("data");
                             if (data != null) items.put(data);
                         }
+                        if (items.length() == 0) items = null;
                     } catch (Exception cloudError) {
                         android.util.Log.w("RiwaqCloud", "Supabase catalog unavailable; using static fallback", cloudError);
                     }
