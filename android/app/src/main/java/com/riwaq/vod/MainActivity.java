@@ -220,6 +220,7 @@ public final class MainActivity extends AppCompatActivity {
             }
         }
         if (featured != null && "all".equals(activeFilter)) {
+            final JSONObject featuredItem = featured;
             LinearLayout hero = new LinearLayout(this);
             hero.setOrientation(LinearLayout.VERTICAL);
             hero.setPadding(dp(20), dp(18), dp(20), dp(18));
@@ -230,14 +231,14 @@ public final class MainActivity extends AppCompatActivity {
             eyebrow.setTextColor(0xFFD8B77A);
             eyebrow.setTypeface(null, Typeface.BOLD);
             hero.addView(eyebrow, matchWrap());
-            TextView heroTitle = heading(featured.optString("title", "اكتشف محتوى جديد"));
+            TextView heroTitle = heading(featuredItem.optString("title", "اكتشف محتوى جديد"));
             hero.addView(heroTitle, matchWrap());
-            TextView heroSummary = body(featured.optString("synopsis", "تصفح مكتبتك العربية واكتشف أعمالًا جديدة."));
+            TextView heroSummary = body(featuredItem.optString("synopsis", "تصفح مكتبتك العربية واكتشف أعمالًا جديدة."));
             heroSummary.setMaxLines(2);
             hero.addView(heroSummary, matchWrap());
             TextView heroHint = body("اضغط OK لعرض التفاصيل");
             hero.addView(heroHint, matchWrap());
-            hero.setOnClickListener(v -> showDetails(featured));
+            hero.setOnClickListener(v -> showDetails(featuredItem));
             hero.setOnFocusChangeListener((v, focused) -> {
                 hero.setBackground(cardBackground(focused));
                 hero.animate().scaleX(focused ? 1.015f : 1f).scaleY(focused ? 1.015f : 1f).setDuration(120).start();
