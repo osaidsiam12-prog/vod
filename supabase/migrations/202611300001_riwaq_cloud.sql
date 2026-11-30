@@ -99,7 +99,8 @@ using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
 
 grant select on public.published_catalog to anon, authenticated;
-grant select, insert, update, delete on public.catalog_items to authenticated;
+grant select on public.catalog_items to anon, authenticated;
+grant insert, update, delete on public.catalog_items to authenticated;
 grant select, insert, update, delete on public.media_assets to authenticated;
 grant select, insert, update, delete on public.favorites to authenticated;
 grant select, insert, update, delete on public.playback_progress to authenticated;
