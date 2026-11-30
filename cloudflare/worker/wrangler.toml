@@ -7,6 +7,6 @@ binding = "VIDEO_BUCKET"
 bucket_name = "riwaq-media"
 
 [vars]
-SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co"
-SUPABASE_ANON_KEY = "SET_IN_WORKER_SETTINGS"
+SUPABASE_URL = "https://ohuoklfmbxhsqngjkxdn.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_Oh3eEoPgCRcVKN7PE0IqPA_RJxkkiOp"
 ALLOWED_ORIGIN = "https://osaidsiam12-prog.github.io"
