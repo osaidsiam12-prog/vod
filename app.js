@@ -12,6 +12,9 @@
   let items = [];
   let filter = "all";
   let sortMode = "latest";
+  const getFavorites = () => { try { return JSON.parse(localStorage.getItem("riwaq-favorites") || "[]"); } catch { return []; } };
+  const isFavorite = item => getFavorites().includes(item.id);
+  const setFavorite = (item, value) => { const saved = new Set(getFavorites()); value ? saved.add(item.id) : saved.delete(item.id); localStorage.setItem("riwaq-favorites", JSON.stringify([...saved])); };
   const getPlayCounts = () => { try { return JSON.parse(localStorage.getItem("riwaq-play-counts") || "{}"); } catch { return {}; } };
   const sortItems = list => { const counts = getPlayCounts(); return [...list].sort((a,b) => { if(sortMode==="popular" && (counts[b.id]||0)!==(counts[a.id]||0)) return (counts[b.id]||0)-(counts[a.id]||0); return String(b.release_date||b.year||"0").localeCompare(String(a.release_date||a.year||"0")) || String(a.title||"").localeCompare(String(b.title||""),"ar"); }); };
   const labels = {movie:"فيلم",series:"مسلسل",episode:"حلقة"};
@@ -24,7 +27,7 @@
   };
   function render() {
     const q = search.value.trim().toLocaleLowerCase("ar");
-    const shown = sortItems(items.filter(x => (filter === "all" || x.type === filter) &&
+    const shown = sortItems(items.filter(x => (filter === "all" || (filter === "favorites" ? isFavorite(x) : x.type === filter)) &&
       [x.title,x.original_title,list(x.genres),list(x.country)].join(" ").toLocaleLowerCase("ar").includes(q)));
     count.textContent = shown.length + " عمل";
     if (!shown.length) { grid.innerHTML = '<div class="empty">لا توجد نتائج مطابقة. جرّب كلمة بحث أخرى.</div>'; return; }
@@ -48,9 +51,11 @@
     detail.innerHTML = '<p class="eyebrow">'+safe(labels[x.type]||"عمل")+'</p><h2 class="detail-title">'+safe(x.title)+'</h2>'+
       '<p class="detail-synopsis">'+safe(x.synopsis||"لا يتوفر ملخص لهذا العمل بعد.")+'</p>'+
       '<div class="detail-meta">العنوان الأصلي: '+safe(x.original_title||"—")+'<br>السنة: '+safe(x.year||"—")+'<br>التصنيف: '+safe(list(x.genres)||"—")+'<br>البلد: '+safe(list(x.country)||"—")+'<br>الصوت: '+safe(list(x.audio_language)||"غير محدد")+'<br>الترجمة: '+safe(list(x.subtitle_language)||"غير محددة")+'<br>حالة الترجمة: '+safe(x.subtitle_status||"غير معروفة")+'</div>'+
+      '<button class="watchlist-button" id="toggle-favorite">'+(isFavorite(x)?'♥ إزالة من قائمتي':'♡ إضافة إلى قائمتي')+'</button>' +
       (source?'<a class="source-link" href="'+safe(source)+'" target="_blank" rel="noopener noreferrer">صفحة المصدر ↗</a>':"")+
       (url?'<div class="video-box"><video controls playsinline preload="none" src="'+safe(url)+'"></video><p>هذا الرابط معلّم في الكتالوج على أنه مصرح به. نجاح التشغيل يعتمد على دعم المتصفح والخادم.</p></div>':'<p class="notice">هذا العمل موجود في المكتبة كبيانات تعريفية فقط. لا يوجد حالياً رابط تشغيل مصرح به، لذلك لن نعرض زر مشاهدة وهمياً.</p>');
     dialog.showModal();
+    detail.querySelector("#toggle-favorite").addEventListener("click",()=>{setFavorite(x,!isFavorite(x));showDetails(id);render();});
     const video = detail.querySelector("video");
     if(video) video.addEventListener("play",()=>{ const counts=getPlayCounts(); counts[x.id]=(counts[x.id]||0)+1; localStorage.setItem("riwaq-play-counts",JSON.stringify(counts)); },{once:true});
   }
