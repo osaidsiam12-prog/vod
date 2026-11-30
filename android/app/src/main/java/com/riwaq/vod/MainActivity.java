@@ -2,13 +2,18 @@ package com.riwaq.vod;
 
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
+import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
+import android.graphics.Typeface;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -19,124 +24,347 @@ import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.ui.PlayerView;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 public final class MainActivity extends AppCompatActivity {
+    private static final String CATALOG_URL =
+        "https://raw.githubusercontent.com/osaidsiam12-prog/vod/work/vod-foundation-2026-11-30/catalog.json";
+
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final List<JSONObject> allItems = new ArrayList<>();
+    private LinearLayout root;
+    private EditText searchInput;
+    private TextView status;
+    private String activeFilter = "all";
+    private JSONObject selectedItem;
     private ExoPlayer player;
     private PlayerView playerView;
-    private EditText urlInput;
-    private TextView status;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        buildScreen();
-        String supplied = getIntent().getStringExtra("stream_url");
-        if (supplied != null && !supplied.trim().isEmpty()) {
-            urlInput.setText(supplied.trim());
-            play(supplied.trim());
-        }
+        showLoading();
+        loadCatalog();
     }
 
-    private void buildScreen() {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(20), dp(18), dp(16));
-        root.setBackgroundColor(0xFF10131D);
-
-        TextView brand = new TextView(this);
-        brand.setText("رِواق  |  مشغل الفيديو");
-        brand.setTextColor(0xFFD8B77A);
-        brand.setTextSize(22);
-        brand.setGravity(Gravity.CENTER_VERTICAL);
-        root.addView(brand, new LinearLayout.LayoutParams(-1, dp(54)));
-
-        urlInput = new EditText(this);
-        urlInput.setSingleLine(true);
-        urlInput.setHint("ألصق رابط MP4 أو HLS المصرح به");
-        urlInput.setHintTextColor(0xFF9AA3B2);
-        urlInput.setTextColor(0xFFFFFFFF);
-        urlInput.setTextSize(14);
-        urlInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        urlInput.setImeOptions(EditorInfo.IME_ACTION_GO);
-        root.addView(urlInput, new LinearLayout.LayoutParams(-1, dp(56)));
-
-        Button playButton = new Button(this);
-        playButton.setText("تشغيل");
-        playButton.setOnClickListener(v -> play(urlInput.getText().toString().trim()));
-        root.addView(playButton, new LinearLayout.LayoutParams(-1, dp(52)));
-        urlInput.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_GO) {
-                play(urlInput.getText().toString().trim());
-                return true;
+    private void loadCatalog() {
+        showLoading();
+        io.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL(CATALOG_URL).openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(20000);
+                connection.setRequestProperty("Accept", "application/json");
+                int code = connection.getResponseCode();
+                if (code != HttpURLConnection.HTTP_OK) throw new IllegalStateException("HTTP " + code);
+                StringBuilder body = new StringBuilder();
+                try (InputStream input = connection.getInputStream();
+                     BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) body.append(line);
+                }
+                JSONObject document = new JSONObject(body.toString());
+                if (document.optInt("schema_version", -1) != 2) {
+                    throw new IllegalStateException("إصدار بنية الكتالوج غير مدعوم");
+                }
+                JSONArray items = document.optJSONArray("items");
+                if (items == null) throw new IllegalStateException("قائمة المحتوى غير موجودة");
+                List<JSONObject> parsed = new ArrayList<>();
+                for (int i = 0; i < items.length(); i++) {
+                    JSONObject item = items.optJSONObject(i);
+                    if (item != null && item.has("title") && item.has("type")) parsed.add(item);
+                }
+                main.post(() -> {
+                    allItems.clear();
+                    allItems.addAll(parsed);
+                    showLibrary();
+                });
+            } catch (Exception error) {
+                String message = error.getMessage() == null ? "تعذر تحميل المكتبة" : error.getMessage();
+                main.post(() -> showLoadError(message));
+            } finally {
+                if (connection != null) connection.disconnect();
             }
-            return false;
         });
+    }
 
-        status = new TextView(this);
-        status.setText("جاهز — أدخل رابط بث مباشر تملك حق استخدامه");
-        status.setTextColor(0xFFB8C0CE);
-        status.setTextSize(12);
-        status.setPadding(0, dp(8), 0, dp(8));
-        root.addView(status, new LinearLayout.LayoutParams(-1, dp(42)));
+    private void showLoading() {
+        root = baseLayout();
+        TextView title = heading("رِواق");
+        root.addView(title, matchWrap());
+        TextView loading = body("جارٍ تحميل مكتبة الأفلام والمسلسلات والأنمي…");
+        root.addView(loading, matchWrap());
+        setContentView(root);
+    }
 
+    private void showLoadError(String message) {
+        root = baseLayout();
+        root.addView(heading("رِواق"), matchWrap());
+        root.addView(body("لم نتمكن من تحميل المكتبة.\n" + message), matchWrap());
+        Button retry = actionButton("إعادة المحاولة");
+        retry.setOnClickListener(v -> loadCatalog());
+        root.addView(retry, matchWrap());
+        setContentView(root);
+    }
+
+    private void showLibrary() {
+        releasePlayer();
+        root = baseLayout();
+        root.addView(heading("رِواق"), matchWrap());
+        root.addView(body("مكتبتك العربية • أفلام • مسلسلات • أنمي"), matchWrap());
+
+        searchInput = new EditText(this);
+        searchInput.setSingleLine(true);
+        searchInput.setTextColor(0xFFFFFFFF);
+        searchInput.setHintTextColor(0xFF9AA3B2);
+        searchInput.setHint("ابحث عن فيلم أو مسلسل أو أنمي");
+        searchInput.setTextSize(16);
+        searchInput.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        root.addView(searchInput, matchWrap());
+
+        LinearLayout filters = new LinearLayout(this);
+        filters.setOrientation(LinearLayout.HORIZONTAL);
+        addFilter(filters, "الكل", "all");
+        addFilter(filters, "أفلام", "movie");
+        addFilter(filters, "مسلسلات", "series");
+        addFilter(filters, "حلقات", "episode");
+        root.addView(filters, matchWrap());
+
+        status = body("");
+        root.addView(status, matchWrap());
+
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout results = new LinearLayout(this);
+        results.setOrientation(LinearLayout.VERTICAL);
+        results.setPadding(0, dp(4), 0, dp(24));
+        scroll.setFillViewport(false);
+        scroll.addView(results);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        searchInput.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { renderItems(results); }
+            @Override public void afterTextChanged(android.text.Editable s) { }
+        });
+        renderItems(results);
+        setContentView(root);
+    }
+
+    private void addFilter(LinearLayout row, String label, String value) {
+        Button button = actionButton(label);
+        button.setTextSize(12);
+        button.setOnClickListener(v -> {
+            activeFilter = value;
+            if (root != null) {
+                View scroll = root.getChildAt(root.getChildCount() - 1);
+                if (scroll instanceof ScrollView) renderItems((LinearLayout) ((ScrollView) scroll).getChildAt(0));
+            }
+        });
+        row.addView(button, new LinearLayout.LayoutParams(0, dp(46), 1f));
+    }
+
+    private void renderItems(LinearLayout results) {
+        results.removeAllViews();
+        String query = searchInput == null ? "" : searchInput.getText().toString().trim().toLowerCase(new Locale("ar"));
+        int shown = 0;
+        for (JSONObject item : allItems) {
+            String type = item.optString("type", "");
+            if (!"all".equals(activeFilter) && !activeFilter.equals(type)) continue;
+            String title = item.optString("title", "بدون عنوان");
+            String original = item.optString("original_title", "");
+            String searchable = (title + " " + original + " " + item.optString("synopsis", "")).toLowerCase(new Locale("ar"));
+            if (!query.isEmpty() && !searchable.contains(query)) continue;
+            results.addView(itemCard(item), matchWrap());
+            shown++;
+        }
+        status.setText("عدد النتائج: " + shown + " من " + allItems.size());
+        if (shown == 0) results.addView(body("لا توجد نتائج مطابقة."), matchWrap());
+    }
+
+    private View itemCard(JSONObject item) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.setBackgroundColor(0xFF202737);
+        card.setFocusable(true);
+        card.setClickable(true);
+        String type = item.optString("type", "");
+        String kind = "movie".equals(type) ? "فيلم" : ("episode".equals(type) ? "حلقة" : "مسلسل");
+        String year = item.has("year") ? " • " + item.optString("year") : "";
+        TextView title = body(item.optString("title", "بدون عنوان"));
+        title.setTextSize(18);
+        title.setTypeface(null, Typeface.BOLD);
+        title.setTextColor(0xFFD8B77A);
+        card.addView(title, matchWrap());
+        card.addView(body(kind + year), matchWrap());
+        String synopsis = item.optString("synopsis", "");
+        if (!synopsis.isEmpty()) card.addView(body(synopsis), matchWrap());
+        boolean playable = item.optBoolean("stream_authorized", false) &&
+            isDirectHttpUrl(item.optString("stream_url", ""));
+        card.addView(body(playable ? "متاح للتشغيل" : "معلومات العمل فقط — لا يوجد رابط تشغيل معتمد"), matchWrap());
+        card.setOnClickListener(v -> showDetails(item));
+        card.setOnFocusChangeListener((v, focused) -> card.setBackgroundColor(focused ? 0xFF35445D : 0xFF202737));
+        LinearLayout.LayoutParams params = matchWrap();
+        params.bottomMargin = dp(9);
+        card.setLayoutParams(params);
+        return card;
+    }
+
+    private void showDetails(JSONObject item) {
+        selectedItem = item;
+        releasePlayer();
+        root = baseLayout();
+        Button back = actionButton("رجوع إلى المكتبة");
+        back.setOnClickListener(v -> showLibrary());
+        root.addView(back, matchWrap());
+        TextView title = heading(item.optString("title", "تفاصيل العمل"));
+        root.addView(title, matchWrap());
+        String original = item.optString("original_title", "");
+        if (!original.isEmpty()) root.addView(body("العنوان الأصلي: " + original), matchWrap());
+        if (item.has("year")) root.addView(body("السنة: " + item.optString("year")), matchWrap());
+        root.addView(body("النوع: " + typeArabic(item.optString("type", ""))), matchWrap());
+        root.addView(body("التصنيفات: " + join(item.optJSONArray("genres"))), matchWrap());
+        root.addView(body("بلد الإنتاج: " + join(item.optJSONArray("country"))), matchWrap());
+        root.addView(body("الملخص: " + (item.optString("synopsis").isEmpty() ? "لا يوجد ملخص متاح." : item.optString("synopsis"))), matchWrap());
+        root.addView(body("المصدر: " + item.optString("source_name", "غير محدد")), matchWrap());
+
+        boolean playable = item.optBoolean("stream_authorized", false) &&
+            isDirectHttpUrl(item.optString("stream_url", ""));
+        Button play = actionButton(playable ? "تشغيل الآن" : "لا يتوفر رابط تشغيل معتمد");
+        play.setEnabled(playable);
+        play.setOnClickListener(v -> play(item.optString("stream_url", "")));
+        root.addView(play, matchWrap());
+        TextView playbackStatus = body(playable ? "الرابط معتمد شكليًا — قد تختلف قابلية التشغيل حسب المصدر." :
+            "هذا العمل موجود في المكتبة كبيانات تعريفية فقط. لن نستخدم روابط صفحات أو ملفات خارجية غير متحققة كمصادر بث.");
+        root.addView(playbackStatus, matchWrap());
         playerView = new PlayerView(this);
         playerView.setUseController(true);
-        playerView.setControllerAutoShow(true);
-        playerView.setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING);
         playerView.setFocusable(true);
-        playerView.setFocusableInTouchMode(true);
-        LinearLayout.LayoutParams videoParams = new LinearLayout.LayoutParams(-1, 0, 1f);
-        root.addView(playerView, videoParams);
-
+        root.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
         setContentView(root);
-        playButton.setFocusable(true);
-        urlInput.setFocusable(true);
     }
 
     private void play(String raw) {
-        if (raw.isEmpty()) {
-            status.setText("أدخل رابط الفيديو أولاً");
+        if (!isDirectHttpUrl(raw)) {
+            Toast.makeText(this, "رابط التشغيل غير صالح أو غير معتمد", Toast.LENGTH_LONG).show();
             return;
         }
-        Uri uri = Uri.parse(raw);
-        String scheme = uri.getScheme();
-        if (!("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme)) || uri.getHost() == null) {
-            status.setText("رابط غير صالح: استخدم عنوان HTTP أو HTTPS مباشر");
-            return;
-        }
-        hideKeyboard();
         releasePlayer();
         player = new ExoPlayer.Builder(this).build();
+        if (playerView == null) {
+            playerView = new PlayerView(this);
+            root.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
+        }
         playerView.setPlayer(player);
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int state) {
-                if (state == Player.STATE_BUFFERING) status.setText("جارٍ تحميل البث…");
-                else if (state == Player.STATE_READY) status.setText("الفيديو جاهز للتشغيل");
-                else if (state == Player.STATE_ENDED) status.setText("انتهى الفيديو");
+                if (state == Player.STATE_BUFFERING) Toast.makeText(MainActivity.this, "جارٍ تحميل الفيديو…", Toast.LENGTH_SHORT).show();
             }
             @Override public void onPlayerError(PlaybackException error) {
-                status.setText("تعذر التشغيل: " + PlaybackException.getErrorCodeName(error.errorCode));
-                Toast.makeText(MainActivity.this, "تحقق من صلاحية الرابط وتوافق صيغة البث", Toast.LENGTH_LONG).show();
+                Toast.makeText(MainActivity.this, "تعذر التشغيل: " + PlaybackException.getErrorCodeName(error.errorCode), Toast.LENGTH_LONG).show();
             }
         });
-        player.setMediaItem(MediaItem.fromUri(uri));
+        player.setMediaItem(MediaItem.fromUri(Uri.parse(raw)));
         player.prepare();
         player.play();
-        status.setText("جارٍ الاتصال بالمصدر…");
     }
 
-    private void hideKeyboard() {
-        try {
-            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-            if (imm != null) imm.hideSoftInputFromWindow(urlInput.getWindowToken(), 0);
-        } catch (Exception ignored) { }
+    private boolean isDirectHttpUrl(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return false;
+        Uri uri = Uri.parse(raw.trim());
+        String scheme = uri.getScheme();
+        return uri.getHost() != null && ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme));
     }
 
-    private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+    private String join(JSONArray array) {
+        if (array == null || array.length() == 0) return "غير محدد";
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < array.length(); i++) {
+            if (i > 0) out.append("، ");
+            out.append(array.optString(i));
+        }
+        return out.toString();
+    }
+
+    private String typeArabic(String type) {
+        if ("movie".equals(type)) return "فيلم";
+        if ("episode".equals(type)) return "حلقة";
+        if ("series".equals(type)) return "مسلسل";
+        return "غير محدد";
+    }
+
+    private LinearLayout baseLayout() {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(dp(16), dp(14), dp(16), dp(12));
+        layout.setBackgroundColor(0xFF10131D);
+        return layout;
+    }
+
+    private TextView heading(String value) {
+        TextView view = body(value);
+        view.setTextSize(25);
+        view.setTypeface(null, Typeface.BOLD);
+        view.setTextColor(0xFFD8B77A);
+        view.setGravity(Gravity.CENTER_VERTICAL);
+        return view;
+    }
+
+    private TextView body(String value) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextColor(0xFFE4E8EF);
+        view.setTextSize(14);
+        view.setPadding(0, dp(7), 0, dp(7));
+        return view;
+    }
+
+    private Button actionButton(String label) {
+        Button button = new Button(this);
+        button.setText(label);
+        button.setTextSize(14);
+        button.setAllCaps(false);
+        button.setFocusable(true);
+        return button;
+    }
+
+    private LinearLayout.LayoutParams matchWrap() {
+        return new LinearLayout.LayoutParams(-1, -2);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
 
     private void releasePlayer() {
         if (player != null) {
-            playerView.setPlayer(null);
+            if (playerView != null) playerView.setPlayer(null);
             player.release();
             player = null;
+        }
+    }
+
+    @Override public void onBackPressed() {
+        if (selectedItem != null) {
+            selectedItem = null;
+            showLibrary();
+        } else {
+            super.onBackPressed();
         }
     }
 
@@ -147,6 +375,7 @@ public final class MainActivity extends AppCompatActivity {
 
     @Override protected void onDestroy() {
         releasePlayer();
+        io.shutdownNow();
         super.onDestroy();
     }
 }
