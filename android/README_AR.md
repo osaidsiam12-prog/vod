@@ -23,6 +23,10 @@ gradle assembleDebug
 الناتج المتوقع:
 `android/app/build/outputs/apk/debug/app-debug.apk`
 
+## إعداد Supabase الاختياري
+
+يمكن تمرير `SUPABASE_URL` و`SUPABASE_ANON_KEY` كخاصيتين محليتين لـ Gradle (في `~/.gradle/gradle.properties` أو `android/local.properties`). لا ترفع مفاتيح الخدمة أو ملفات إعداد محلية. عند ترك القيمتين فارغتين، يعود التطبيق إلى `catalog.json` على `main`. راجع `docs/RIWAQ_CLOUD_AR.md`.
+
 ## ملاحظات وحدود
 - رابط الكتالوج الحالي يشير إلى فرع `work/vod-foundation-2026-11-30`؛ عند اعتماد إصدار مستقر ينبغي نقل المصدر إلى الفرع المنشور المناسب.
 - الكتالوج الحالي يحتوي بيانات وصفية، ولا يحتوي حاليًا روابط تشغيل معتمدة؛ لذلك ستظهر الأعمال لكن لن يظهر تشغيل فعّال لها.
