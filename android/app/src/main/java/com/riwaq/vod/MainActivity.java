@@ -740,7 +740,12 @@ public final class MainActivity extends AppCompatActivity {
         for (JSONObject candidate : allItems) {
             if (!"episode".equals(candidate.optString("type", ""))) continue;
             String episodeOriginal = candidate.optString("original_title", "").trim();
-            boolean sameSeries = !seriesOriginal.isEmpty() && seriesOriginal.equalsIgnoreCase(episodeOriginal);
+            String seriesId = series.optString("id", "").trim();
+            String linkedSeriesId = candidate.optString("series_id", "").trim();
+            boolean sameSeries = !seriesId.isEmpty() && seriesId.equals(linkedSeriesId);
+            if (!sameSeries) {
+                sameSeries = !seriesOriginal.isEmpty() && seriesOriginal.equalsIgnoreCase(episodeOriginal);
+            }
             if (!sameSeries && !seriesTitle.isEmpty()) {
                 sameSeries = seriesTitle.equalsIgnoreCase(candidate.optString("series_title", "").trim());
             }
