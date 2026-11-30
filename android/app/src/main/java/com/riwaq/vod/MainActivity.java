@@ -555,6 +555,14 @@ public final class MainActivity extends AppCompatActivity {
 
         String detailTitle = "episode".equals(item.optString("type", "")) && !item.optString("original_title", "").isEmpty()
             ? item.optString("original_title") : item.optString("title", "تفاصيل العمل");
+        ImageView detailPoster = new ImageView(this);
+        detailPoster.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        detailPoster.setBackgroundColor(0xFF202737);
+        bindPoster(detailPoster, item.optString("poster", ""));
+        LinearLayout.LayoutParams detailPosterParams = new LinearLayout.LayoutParams(-1, dp(250));
+        detailPosterParams.bottomMargin = dp(12);
+        details.addView(detailPoster, detailPosterParams);
+
         TextView title = heading(detailTitle);
         details.addView(title, matchWrap());
         String original = item.optString("original_title", "");
