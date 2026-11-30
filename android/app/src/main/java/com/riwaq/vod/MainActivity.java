@@ -54,7 +54,7 @@ import java.util.concurrent.Executors;
 
 public final class MainActivity extends AppCompatActivity {
     private static final String CATALOG_URL =
-        "https://raw.githubusercontent.com/osaidsiam12-prog/vod/work/vod-foundation-2026-11-30/catalog.json";
+        "https://raw.githubusercontent.com/osaidsiam12-prog/vod/main/catalog.json";
 
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
