@@ -1,0 +1,11 @@
+{
+  "name": "رِواق - مكتبة VOD العربية",
+  "short_name": "رِواق",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10131d",
+  "theme_color": "#10131d",
+  "description": "مكتبة عربية للأفلام والمسلسلات والأنمي"
+}
