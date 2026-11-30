@@ -38,11 +38,11 @@ python3 scripts/publish_catalog_to_supabase.py --publish
 1. أنشئ R2 bucket خاصًا باسم `riwaq-media` (لا تفعّل Public Development URL).
 2. اربط Worker الموجود في `cloudflare/worker` بالـ bucket binding المسمى `VIDEO_BUCKET`.
 3. اضبط المتغيرات: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ALLOWED_ORIGIN`.
-4. أضف `SUPABASE_SERVICE_ROLE_KEY` كـ **Secret** في Worker، وليس كـ var أو في wrangler.toml.
-5. انشر Worker بعد ضبط النطاق. نقطة البث تكون `https://YOUR_WORKER_DOMAIN/media/{asset_uuid}`.
+4. أضف `SUPABASE_SERVICE_ROLE_KEY` و`MEDIA_TOKEN_SECRET` (قيمة عشوائية قوية لا تقل عن 32 حرفًا) كـ **Secrets** في Worker، وليس كـ vars أو في wrangler.toml. عبر Wrangler: `npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY` ثم `npx wrangler secret put MEDIA_TOKEN_SECRET`.
+5. انشر Worker بعد ضبط النطاق. يطلب العميل أولًا `POST /token/{asset_uuid}` مع `Authorization: Bearer <Supabase access token>`، فيتحقق Worker من المستخدم والمحتوى ثم يعيد رابط `/media/{asset_uuid}?token=...` صالحًا لمدة 6 ساعات. الرابط المؤقت يُنشأ وقت التشغيل فقط ولا يُحفظ في الكتالوج أو GitHub. يدعم مسار `/media/` طلبات Range/206، ويمكن استخدام عنوانه مباشرةً في HTML5 video وMedia3.
 6. ارفع فقط ملفات تملك حق استضافتها، ثم أضف سجل `media_assets` من لوحة الإدارة مع مفتاح R2 الخاص ومعرّف عنصر الكتالوج، واجعل `is_published=true` بعد التحقق.
 
-البوابة تتطلب Bearer access token صالحًا من Supabase؛ لذلك لا تعمل كوصلة عامة مجهولة. وتدعم طلبات Range/206 للتنقل داخل الفيديو. يلزم إكمال شاشة تسجيل الدخول وربط جلسة المستخدم بالمشغل قبل تفعيل تشغيل R2 في التطبيقات.
+إصدار الرابط المؤقت يتطلب Bearer access token صالحًا من Supabase؛ بعد الإصدار يمكن لمشغل الفيديو استخدام الرابط دون ترويسة مخصصة. يلزم إكمال شاشة تسجيل الدخول وربط طلب إصدار الرابط بجلسة المستخدم قبل تفعيل تشغيل R2 في التطبيقات.
 
 ## 3) إعداد الويب
 
