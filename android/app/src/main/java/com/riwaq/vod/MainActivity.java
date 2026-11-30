@@ -335,11 +335,16 @@ public final class MainActivity extends AppCompatActivity {
         String query = searchInput == null ? "" : searchInput.getText().toString().trim().toLowerCase(new Locale("ar"));
         if (!query.isEmpty()) {
             int shown = 0;
+            List<JSONObject> searchMatches = new ArrayList<>();
             for (JSONObject item : allItems) {
                 String title = item.optString("title", "بدون عنوان");
                 String original = item.optString("original_title", "");
                 String searchable = (title + " " + original + " " + item.optString("synopsis", "")).toLowerCase(new Locale("ar"));
                 if (!searchable.contains(query)) continue;
+                searchMatches.add(item);
+            }
+            sortItems(searchMatches);
+            for (JSONObject item : searchMatches) {
                 results.addView(itemCard(item), matchWrap());
                 shown++;
             }
@@ -680,22 +685,24 @@ public final class MainActivity extends AppCompatActivity {
             return;
         }
         releasePlayer();
-        if (selectedItem != null) {
-            String itemId = selectedItem.optString("id", "");
-            if (!itemId.isEmpty()) {
-                android.content.SharedPreferences prefs = getSharedPreferences("riwaq_usage", MODE_PRIVATE);
-                prefs.edit().putInt("play_count_" + itemId, prefs.getInt("play_count_" + itemId, 0) + 1).apply();
-            }
-        }
         player = new ExoPlayer.Builder(this).build();
         if (playerView == null) {
             playerView = new PlayerView(this);
             root.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
         }
         playerView.setPlayer(player);
+        final boolean[] countedPlay = {false};
         player.addListener(new Player.Listener() {
             @Override public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_BUFFERING) Toast.makeText(MainActivity.this, "جارٍ تحميل الفيديو…", Toast.LENGTH_SHORT).show();
+                if (state == Player.STATE_READY && !countedPlay[0] && selectedItem != null) {
+                    countedPlay[0] = true;
+                    String itemId = selectedItem.optString("id", "");
+                    if (!itemId.isEmpty()) {
+                        android.content.SharedPreferences prefs = getSharedPreferences("riwaq_usage", MODE_PRIVATE);
+                        prefs.edit().putInt("play_count_" + itemId, prefs.getInt("play_count_" + itemId, 0) + 1).apply();
+                    }
+                }
             }
             @Override public void onPlayerError(PlaybackException error) {
                 Toast.makeText(MainActivity.this, "تعذر التشغيل: " + PlaybackException.getErrorCodeName(error.errorCode), Toast.LENGTH_LONG).show();
