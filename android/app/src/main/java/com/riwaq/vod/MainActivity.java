@@ -14,6 +14,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.HorizontalScrollView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -196,25 +197,137 @@ public final class MainActivity extends AppCompatActivity {
     private void renderItems(LinearLayout results) {
         results.removeAllViews();
         String query = searchInput == null ? "" : searchInput.getText().toString().trim().toLowerCase(new Locale("ar"));
-        int shown = 0;
+        if (!query.isEmpty()) {
+            int shown = 0;
+            for (JSONObject item : allItems) {
+                String title = item.optString("title", "بدون عنوان");
+                String original = item.optString("original_title", "");
+                String searchable = (title + " " + original + " " + item.optString("synopsis", "")).toLowerCase(new Locale("ar"));
+                if (!searchable.contains(query)) continue;
+                results.addView(itemCard(item), matchWrap());
+                shown++;
+            }
+            status.setText("نتائج البحث: " + shown);
+            if (shown == 0) results.addView(body("لا توجد نتائج مطابقة."), matchWrap());
+            return;
+        }
+
+        JSONObject featured = null;
+        for (JSONObject item : allItems) {
+            if ("movie".equals(item.optString("type")) || "series".equals(item.optString("type"))) {
+                featured = item;
+                break;
+            }
+        }
+        if (featured != null && "all".equals(activeFilter)) {
+            LinearLayout hero = new LinearLayout(this);
+            hero.setOrientation(LinearLayout.VERTICAL);
+            hero.setPadding(dp(20), dp(18), dp(20), dp(18));
+            hero.setBackground(cardBackground(false));
+            hero.setFocusable(true);
+            hero.setClickable(true);
+            TextView eyebrow = body("اختيار رِواق");
+            eyebrow.setTextColor(0xFFD8B77A);
+            eyebrow.setTypeface(null, Typeface.BOLD);
+            hero.addView(eyebrow, matchWrap());
+            TextView heroTitle = heading(featured.optString("title", "اكتشف محتوى جديد"));
+            hero.addView(heroTitle, matchWrap());
+            TextView heroSummary = body(featured.optString("synopsis", "تصفح مكتبتك العربية واكتشف أعمالًا جديدة."));
+            heroSummary.setMaxLines(2);
+            hero.addView(heroSummary, matchWrap());
+            TextView heroHint = body("اضغط OK لعرض التفاصيل");
+            hero.addView(heroHint, matchWrap());
+            hero.setOnClickListener(v -> showDetails(featured));
+            hero.setOnFocusChangeListener((v, focused) -> {
+                hero.setBackground(cardBackground(focused));
+                hero.animate().scaleX(focused ? 1.015f : 1f).scaleY(focused ? 1.015f : 1f).setDuration(120).start();
+            });
+            LinearLayout.LayoutParams heroParams = matchWrap();
+            heroParams.bottomMargin = dp(18);
+            results.addView(hero, heroParams);
+        }
+
+        int total = 0;
+        if ("all".equals(activeFilter) || "movie".equals(activeFilter)) total += addShelf(results, "أحدث الأفلام", "movie");
+        if ("all".equals(activeFilter) || "series".equals(activeFilter)) total += addShelf(results, "المسلسلات", "series");
+        if ("all".equals(activeFilter) || "anime".equals(activeFilter)) total += addShelf(results, "عالم الأنمي", "anime");
+        if ("all".equals(activeFilter) || "episode".equals(activeFilter)) total += addShelf(results, "الحلقات", "episode");
+        status.setText("محتوى المكتبة: " + total + " عنصر");
+        if (total == 0) results.addView(body("لا يوجد محتوى في هذا القسم حاليًا."), matchWrap());
+    }
+
+    private int addShelf(LinearLayout parent, String title, String filter) {
+        List<JSONObject> matches = new ArrayList<>();
         for (JSONObject item : allItems) {
             String type = item.optString("type", "");
-            if ("anime".equals(activeFilter)) {
-                if (!hasGenre(item, "أنمي")) continue;
-            } else if (!"all".equals(activeFilter) && !activeFilter.equals(type)) continue;
-            String title = item.optString("title", "بدون عنوان");
-            String original = item.optString("original_title", "");
-            String searchable = (title + " " + original + " " + item.optString("synopsis", "")).toLowerCase(new Locale("ar"));
-            if (!query.isEmpty() && !searchable.contains(query)) continue;
-            results.addView(itemCard(item), matchWrap());
-            shown++;
+            boolean include = "anime".equals(filter) ? hasGenre(item, "أنمي") : filter.equals(type);
+            if (include) matches.add(item);
         }
-        status.setText("عدد النتائج: " + shown + " من " + allItems.size());
-        if (shown == 0) results.addView(body("لا توجد نتائج مطابقة."), matchWrap());
-        else if (!searchInput.hasFocus()) {
-            View first = results.getChildAt(0);
-            if (first != null && !first.hasFocus()) first.requestFocus();
+        if (matches.isEmpty()) return 0;
+
+        TextView label = heading(title);
+        label.setTextSize(19);
+        LinearLayout.LayoutParams labelParams = matchWrap();
+        labelParams.topMargin = dp(8);
+        labelParams.bottomMargin = dp(4);
+        parent.addView(label, labelParams);
+
+        HorizontalScrollView rail = new HorizontalScrollView(this);
+        rail.setHorizontalScrollBarEnabled(false);
+        rail.setFillViewport(false);
+        rail.setFocusable(false);
+        rail.setSmoothScrollingEnabled(true);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        for (JSONObject item : matches) row.addView(shelfCard(item));
+        rail.addView(row);
+        LinearLayout.LayoutParams railParams = matchWrap();
+        railParams.bottomMargin = dp(14);
+        parent.addView(rail, railParams);
+        return matches.size();
+    }
+
+    private View shelfCard(JSONObject item) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.setBackground(cardBackground(false));
+        card.setFocusable(true);
+        card.setFocusableInTouchMode(false);
+        card.setClickable(true);
+        card.setMinimumHeight(dp(166));
+        TextView marker = body("◆  رِواق");
+        marker.setTextColor(0xFFD8B77A);
+        marker.setTypeface(null, Typeface.BOLD);
+        card.addView(marker, matchWrap());
+        TextView name = body(item.optString("title", "بدون عنوان"));
+        name.setTextSize(17);
+        name.setTypeface(null, Typeface.BOLD);
+        name.setMaxLines(2);
+        card.addView(name, matchWrap());
+        String type = item.optString("type", "");
+        String meta = typeArabic(type);
+        if (item.has("year")) meta += " • " + item.optString("year");
+        card.addView(body(meta), matchWrap());
+        String synopsis = item.optString("synopsis", "");
+        if (!synopsis.isEmpty()) {
+            TextView summary = body(synopsis);
+            summary.setMaxLines(3);
+            card.addView(summary, matchWrap());
         }
+        card.addView(body("عرض التفاصيل  ←"), matchWrap());
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(210), dp(188));
+        params.setMargins(0, 0, dp(12), 0);
+        card.setLayoutParams(params);
+        card.setOnClickListener(v -> showDetails(item));
+        card.setOnFocusChangeListener((v, focused) -> {
+            card.setBackground(cardBackground(focused));
+            card.animate().scaleX(focused ? 1.045f : 1f).scaleY(focused ? 1.045f : 1f).setDuration(120).start();
+            if (focused) card.post(() -> card.requestRectangleOnScreen(
+                new android.graphics.Rect(0, 0, card.getWidth(), card.getHeight()), true));
+        });
+        return card;
     }
 
     private View itemCard(JSONObject item) {
