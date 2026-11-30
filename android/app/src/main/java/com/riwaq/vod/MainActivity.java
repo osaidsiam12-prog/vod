@@ -711,7 +711,7 @@ public final class MainActivity extends AppCompatActivity {
         playerView.setFocusable(true);
         details.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
         setContentView(root);
-        root.post(back::requestFocus);
+        root.post(() -> (playable ? play : back).requestFocus());
     }
 
     private void play(String raw) {
