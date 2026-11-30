@@ -1042,7 +1042,7 @@ public final class MainActivity extends AppCompatActivity {
             @Override public void onPlaybackStateChanged(int state) {
                 if (state == Player.STATE_BUFFERING) Toast.makeText(MainActivity.this, "جارٍ تحميل الفيديو…", Toast.LENGTH_SHORT).show();
                 if (state == Player.STATE_READY) {
-                    long resumeAt = playbackPrefs().getLong("position_ms_" + selectedItem.optString("id", ""), 0L);
+                    long resumeAt = playbackPrefs().getLong("position_ms_" + playingItem.optString("id", ""), 0L);
                     if (resumeAt > 0 && player.getCurrentPosition() == 0) player.seekTo(resumeAt);
                     main.removeCallbacks(progressSaver);
                     main.postDelayed(progressSaver, 5000);
@@ -1051,9 +1051,9 @@ public final class MainActivity extends AppCompatActivity {
                     main.removeCallbacks(progressSaver);
                     clearPlaybackProgress();
                 }
-                if (state == Player.STATE_READY && !countedPlay[0] && selectedItem != null) {
+                if (state == Player.STATE_READY && !countedPlay[0] && playingItem != null) {
                     countedPlay[0] = true;
-                    String itemId = selectedItem.optString("id", "");
+                    String itemId = playingItem.optString("id", "");
                     if (!itemId.isEmpty()) {
                         android.content.SharedPreferences prefs = getSharedPreferences("riwaq_usage", MODE_PRIVATE);
                         prefs.edit().putInt("play_count_" + itemId, prefs.getInt("play_count_" + itemId, 0) + 1).apply();
