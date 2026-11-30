@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "items": [
     {
       "id": "theeb-2014",
@@ -111,13 +111,14 @@
       ],
       "subtitle_language": [],
       "subtitle_status": "unknown",
-      "poster": null,
+      "poster": "https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
       "synopsis": "لص محترف يتسلل إلى أحلام الآخرين، وتُسند إليه مهمة زرع فكرة داخل عقل هدفه.",
       "source_name": "IMDb",
       "source_page_url": "https://www.imdb.com/title/tt1375666/",
       "stream_url": null,
       "stream_authorized": false,
-      "last_verified": null
+      "last_verified": null,
+      "poster_provider": "TMDB image CDN"
     },
     {
       "id": "interstellar-2014",
@@ -139,7 +140,7 @@
       ],
       "subtitle_language": [],
       "subtitle_status": "unknown",
-      "poster": null,
+      "poster": "https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
       "synopsis": "رحلة فضائية للبحث عن موطن جديد للبشرية مع اختبار الزمن والعائلة.",
       "source_name": "IMDb",
       "source_page_url": "https://www.imdb.com/title/tt0816692/",
@@ -148,7 +149,8 @@
       "last_verified": null,
       "wikidata_id": "Q13417189",
       "wikidata_url": "https://www.wikidata.org/wiki/Q13417189",
-      "metadata_provider": "Wikidata"
+      "metadata_provider": "Wikidata",
+      "poster_provider": "TMDB image CDN"
     },
     {
       "id": "parasite-2019",
@@ -168,13 +170,14 @@
       ],
       "subtitle_language": [],
       "subtitle_status": "unknown",
-      "poster": null,
+      "poster": "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
       "synopsis": "تتقاطع حياة عائلتين من طبقتين اجتماعيتين مختلفتين في أحداث تتصاعد بصورة غير متوقعة.",
       "source_name": "IMDb",
       "source_page_url": "https://www.imdb.com/title/tt6751668/",
       "stream_url": null,
       "stream_authorized": false,
-      "last_verified": null
+      "last_verified": null,
+      "poster_provider": "TMDB image CDN"
     },
     {
       "id": "dirilis-ertugrul-2014",
@@ -280,13 +283,14 @@
       ],
       "subtitle_language": [],
       "subtitle_status": "unknown",
-      "poster": null,
+      "poster": "https://image.tmdb.org/t/p/w500/vauCEnR7CiyBDzRCeElKkCaXIYu.jpg",
       "synopsis": "نينجا شاب يسعى إلى الاعتراف به وتحقيق حلمه بأن يصبح قائد قريته.",
       "source_name": "IMDb",
       "source_page_url": "https://www.imdb.com/title/tt0409591/",
       "stream_url": null,
       "stream_authorized": false,
-      "last_verified": null
+      "last_verified": null,
+      "poster_provider": "TMDB image CDN"
     },
     {
       "id": "death-note-2006",
@@ -844,6 +848,33 @@
       "metadata_provider": "Wikidata"
     },
     {
+      "id": "black-clover-2017",
+      "title": "بلاك كلوفر",
+      "original_title": "Black Clover",
+      "type": "series",
+      "year": 2017,
+      "genres": [
+        "أنمي",
+        "أكشن",
+        "فانتازيا"
+      ],
+      "country": [
+        "اليابان"
+      ],
+      "audio_language": [
+        "ja"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "يتابع الأنمي أستا ويونو، صديقين نشآ معًا ويحلمان بأن يصبح أحدهما إمبراطور السحر.",
+      "source_name": "Metadata record",
+      "source_page_url": "https://www.tv-tokyo.co.jp/anime/bclover/",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": null
+    },
+    {
       "id": "black-clover-s2-e1",
       "title": "Black Clover — الموسم الثاني، الحلقة 1",
       "original_title": "Black Clover",
@@ -869,7 +900,68 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": null,
-      "availability_status": "external_file_link_unverified"
+      "availability_status": "external_file_link_unverified",
+      "series_id": "black-clover-2017"
+    },
+    {
+      "id": "solo-leveling-2024",
+      "title": "سولو ليفلينغ",
+      "original_title": "Solo Leveling",
+      "type": "series",
+      "year": 2024,
+      "genres": [
+        "أنمي",
+        "أكشن",
+        "مغامرة",
+        "فانتازيا"
+      ],
+      "country": [
+        "اليابان"
+      ],
+      "audio_language": [
+        "ja"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "سونغ جين وو، أضعف الصيادين رتبةً، يحصل على قدرة غامضة تتيح له التطور ورفع مستواه وحده بعد نجاته من زنزانة خطيرة.",
+      "source_name": "Apple TV / Google Play",
+      "source_page_url": "https://tv.apple.com/us/show/solo-leveling/umc.cmc.66t98tdnqsu8u1bzn55v2eez9",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": "2026-11-30",
+      "metadata_provider": "Apple TV / Google Play"
+    },
+    {
+      "id": "solo-leveling-s1-e1",
+      "title": "سولو ليفلينغ — الموسم الأول، الحلقة 1",
+      "original_title": "Solo Leveling",
+      "type": "episode",
+      "year": 2024,
+      "genres": [
+        "أنمي",
+        "أكشن",
+        "مغامرة",
+        "فانتازيا"
+      ],
+      "country": [
+        "اليابان"
+      ],
+      "audio_language": [
+        "ja"
+      ],
+      "subtitle_language": [],
+      "subtitle_status": "unknown",
+      "poster": null,
+      "synopsis": "الحلقة الأولى من الموسم الأول من أنمي Solo Leveling.",
+      "source_name": "رابط HLS مؤقت مقدم من المستخدم",
+      "stream_url": null,
+      "stream_authorized": false,
+      "last_verified": "2026-11-30",
+      "availability_status": "stream_link_not_saved",
+      "series_id": "solo-leveling-2024",
+      "season_number": 1,
+      "episode_number": 1
     }
   ]
 }
