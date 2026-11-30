@@ -123,6 +123,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void showLibrary() {
+        selectedItem = null;
         releasePlayer();
         root = baseLayout();
         root.addView(heading("رِواق"), matchWrap());
@@ -143,6 +144,7 @@ public final class MainActivity extends AppCompatActivity {
         addFilter(filters, "أفلام", "movie");
         addFilter(filters, "مسلسلات", "series");
         addFilter(filters, "حلقات", "episode");
+        addFilter(filters, "أنمي", "anime");
         root.addView(filters, matchWrap());
 
         status = body("");
@@ -184,7 +186,9 @@ public final class MainActivity extends AppCompatActivity {
         int shown = 0;
         for (JSONObject item : allItems) {
             String type = item.optString("type", "");
-            if (!"all".equals(activeFilter) && !activeFilter.equals(type)) continue;
+            if ("anime".equals(activeFilter)) {
+                if (!hasGenre(item, "أنمي")) continue;
+            } else if (!"all".equals(activeFilter) && !activeFilter.equals(type)) continue;
             String title = item.optString("title", "بدون عنوان");
             String original = item.optString("original_title", "");
             String searchable = (title + " " + original + " " + item.optString("synopsis", "")).toLowerCase(new Locale("ar"));
@@ -206,7 +210,9 @@ public final class MainActivity extends AppCompatActivity {
         String type = item.optString("type", "");
         String kind = "movie".equals(type) ? "فيلم" : ("episode".equals(type) ? "حلقة" : "مسلسل");
         String year = item.has("year") ? " • " + item.optString("year") : "";
-        TextView title = body(item.optString("title", "بدون عنوان"));
+        String displayTitle = "episode".equals(type) && !item.optString("original_title", "").isEmpty()
+            ? item.optString("original_title") : item.optString("title", "بدون عنوان");
+        TextView title = body(displayTitle);
         title.setTextSize(18);
         title.setTypeface(null, Typeface.BOLD);
         title.setTextColor(0xFFD8B77A);
@@ -230,7 +236,7 @@ public final class MainActivity extends AppCompatActivity {
         releasePlayer();
         root = baseLayout();
         Button back = actionButton("رجوع إلى المكتبة");
-        back.setOnClickListener(v -> showLibrary());
+        back.setOnClickListener(v -> { selectedItem = null; showLibrary(); });
         root.addView(back, matchWrap());
         TextView title = heading(item.optString("title", "تفاصيل العمل"));
         root.addView(title, matchWrap());
@@ -238,6 +244,8 @@ public final class MainActivity extends AppCompatActivity {
         if (!original.isEmpty()) root.addView(body("العنوان الأصلي: " + original), matchWrap());
         if (item.has("year")) root.addView(body("السنة: " + item.optString("year")), matchWrap());
         root.addView(body("النوع: " + typeArabic(item.optString("type", ""))), matchWrap());
+        if (item.has("season_number")) root.addView(body("الموسم: " + item.optInt("season_number")), matchWrap());
+        if (item.has("episode_number")) root.addView(body("الحلقة: " + item.optInt("episode_number")), matchWrap());
         root.addView(body("التصنيفات: " + join(item.optJSONArray("genres"))), matchWrap());
         root.addView(body("بلد الإنتاج: " + join(item.optJSONArray("country"))), matchWrap());
         root.addView(body("الملخص: " + (item.optString("synopsis").isEmpty() ? "لا يوجد ملخص متاح." : item.optString("synopsis"))), matchWrap());
