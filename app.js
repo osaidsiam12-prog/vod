@@ -144,6 +144,7 @@
       if (!response.ok) throw new Error("Supabase HTTP " + response.status);
       const rows = await response.json();
       if (!Array.isArray(rows)) throw new Error("صيغة Supabase غير صحيحة");
+      if (!rows.length) throw new Error("Supabase catalog is empty; use static fallback");
       return {items:rows.map(row=>row && row.data).filter(Boolean), source:"cloud"};
     }
     const response = await fetch(CATALOG_URL,{cache:"no-store"});
