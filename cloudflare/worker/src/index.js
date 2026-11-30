@@ -3,7 +3,7 @@ const corsHeaders = (origin, allowedOrigin) => {
   return {
     "Access-Control-Allow-Origin": permitted ? (allowedOrigin === "*" ? "*" : allowedOrigin) : "null",
     "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Authorization, Range, Content-Type",
+    "Access-Control-Allow-Headers": "Authorization, apikey, Range, Content-Type",
     "Access-Control-Expose-Headers": "Accept-Ranges, Content-Length, Content-Range, Content-Type",
     "Vary": "Origin"
   };
