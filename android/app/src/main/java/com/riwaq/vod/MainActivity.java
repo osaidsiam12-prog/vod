@@ -1450,8 +1450,12 @@ public final class MainActivity extends AppCompatActivity {
         fullscreenExitButton = null;
         if (restoreDetails && detailsRoot != null) {
             if (playerContainer != null) {
+                // Preserve VLCVideoLayout and its attached surface when leaving fullscreen.
+                // Only reparent the container; never clear its children while playback is active.
                 playerContainer.setVisibility(View.VISIBLE);
-                playerContainer.removeAllViews();
+                if (playerContainer.getParent() instanceof ViewGroup) {
+                    ((ViewGroup) playerContainer.getParent()).removeView(playerContainer);
+                }
                 detailsRoot.addView(playerContainer, 1,
                     new LinearLayout.LayoutParams(-1, dp(240)));
             }
