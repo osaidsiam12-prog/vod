@@ -26,6 +26,8 @@ import android.widget.LinearLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.SeekBar;
+import androidx.appcompat.app.AlertDialog;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -89,6 +91,14 @@ public final class MainActivity extends AppCompatActivity {
     private boolean playerFullscreen = false;
     private int previousSystemUiVisibility = 0;
     private Button vlcToggleButton;
+    private SeekBar playerSeekBar;
+    private TextView playerTimeLabel;
+    private final Runnable progressUpdater = new Runnable() {
+        @Override public void run() {
+            updatePlaybackProgress();
+            if (player != null && player.isPlaying()) main.postDelayed(this, 750);
+        }
+    };
     private final Runnable progressSaver = new Runnable() {
         @Override public void run() {
             savePlaybackProgress();
@@ -910,6 +920,33 @@ public final class MainActivity extends AppCompatActivity {
             details.addView(playbackStatus, matchWrap());
         }
 
+        LinearLayout controlsPanel = new LinearLayout(this);
+        controlsPanel.setOrientation(LinearLayout.VERTICAL);
+        controlsPanel.setPadding(dp(8), dp(4), dp(8), dp(6));
+        controlsPanel.setBackgroundColor(0xE610131D);
+
+        playerSeekBar = new SeekBar(this);
+        playerSeekBar.setMax(1000);
+        playerSeekBar.setFocusable(true);
+        controlsPanel.addView(playerSeekBar, new LinearLayout.LayoutParams(-1, dp(34)));
+        playerTimeLabel = body("00:00 / 00:00");
+        playerTimeLabel.setTextSize(11);
+        playerTimeLabel.setGravity(Gravity.CENTER);
+        controlsPanel.addView(playerTimeLabel, matchWrap());
+        playerSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {
+                main.removeCallbacks(progressUpdater);
+            }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                if (player == null) return;
+                long duration = player.getLength();
+                if (duration > 0) player.setTime((duration * seekBar.getProgress()) / 1000L);
+                updatePlaybackProgress();
+                if (player.isPlaying()) main.postDelayed(progressUpdater, 750);
+            }
+        });
+
         LinearLayout vlcControls = new LinearLayout(this);
         vlcControls.setOrientation(LinearLayout.HORIZONTAL);
         vlcControls.setGravity(Gravity.CENTER);
@@ -919,19 +956,30 @@ public final class MainActivity extends AppCompatActivity {
         fullscreenButton = actionButton("⛶ ملء الشاشة");
         fullscreenButton.setVisibility(isTelevisionDevice() ? View.GONE : View.VISIBLE);
         vlcControls.addView(rewindButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
-        vlcControls.addView(vlcToggleButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        vlcControls.addView(vlcToggleButton, new LinearLayout.LayoutParams(0, dp(46), 1.2f));
         vlcControls.addView(forwardButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
         vlcControls.addView(fullscreenButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
         fullscreenButton.setOnClickListener(v -> {
             if (playerFullscreen) exitPlayerFullscreen(true);
             else enterPlayerFullscreen();
         });
+
+        LinearLayout trackControls = new LinearLayout(this);
+        trackControls.setOrientation(LinearLayout.HORIZONTAL);
+        Button audioTrackButton = actionButton("音 الصوت");
+        Button subtitleTrackButton = actionButton("字幕 الترجمة");
+        trackControls.addView(audioTrackButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
+        trackControls.addView(subtitleTrackButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
+        audioTrackButton.setOnClickListener(v -> showTrackSelectionDialog(true));
+        subtitleTrackButton.setOnClickListener(v -> showTrackSelectionDialog(false));
+
+        controlsPanel.addView(vlcControls, matchWrap());
+        controlsPanel.addView(trackControls, matchWrap());
         FrameLayout.LayoutParams controlsParams = new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
             Gravity.BOTTOM);
-        controlsParams.setMargins(dp(8), 0, dp(8), dp(8));
-        vlcControls.setBackgroundColor(0xCC10131D);
-        playerControlsOverlay.addView(vlcControls, controlsParams);
+        controlsParams.setMargins(dp(6), 0, dp(6), dp(6));
+        playerControlsOverlay.addView(controlsPanel, controlsParams);
         rewindButton.setOnClickListener(v -> {
             if (player != null) player.setTime(Math.max(0, player.getTime() - 10000));
         });
@@ -1120,7 +1168,7 @@ public final class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "رابط التشغيل غير صالح أو غير معتمد", Toast.LENGTH_LONG).show();
             return;
         }
-        releasePlayer();
+        releasePlaybackForNewMedia();
         playingItem = selectedItem;
         try {
             if (libVLC == null) {
@@ -1163,6 +1211,8 @@ public final class MainActivity extends AppCompatActivity {
                         if (resumeAt > 0 && player.getTime() <= 0) player.setTime(resumeAt);
                         main.removeCallbacks(progressSaver);
                         main.postDelayed(progressSaver, 5000);
+                        main.removeCallbacks(progressUpdater);
+                        main.post(progressUpdater);
                         String itemId = playingItem.optString("id", "");
                         if (!itemId.isEmpty()) {
                             android.content.SharedPreferences prefs = getSharedPreferences("riwaq_usage", MODE_PRIVATE);
@@ -1171,6 +1221,7 @@ public final class MainActivity extends AppCompatActivity {
                         break;
                     case MediaPlayer.Event.Paused:
                         if (vlcToggleButton != null) vlcToggleButton.setText("▶ متابعة");
+                        main.removeCallbacks(progressUpdater);
                         main.removeCallbacks(progressSaver);
                         savePlaybackProgress();
                         break;
@@ -1184,6 +1235,7 @@ public final class MainActivity extends AppCompatActivity {
                         Toast.makeText(MainActivity.this, "تعذر تشغيل البث عبر VLC. تحقق من صلاحية الرابط ووجود الملف.", Toast.LENGTH_LONG).show();
                         break;
                     case MediaPlayer.Event.Stopped:
+                        main.removeCallbacks(progressUpdater);
                         main.removeCallbacks(progressSaver);
                         savePlaybackProgress();
                         break;
@@ -1480,9 +1532,9 @@ public final class MainActivity extends AppCompatActivity {
         if (fullscreenButton != null) fullscreenButton.setText("⛶ ملء الشاشة");
     }
 
-    private void releasePlayer() {
-        exitPlayerFullscreen(false);
+    private void releasePlaybackForNewMedia() {
         main.removeCallbacks(progressSaver);
+        main.removeCallbacks(progressUpdater);
         savePlaybackProgress();
         if (player != null) {
             try { player.stop(); player.detachViews(); player.release(); }
@@ -1497,16 +1549,79 @@ public final class MainActivity extends AppCompatActivity {
             }
             playerView = null;
         }
+        // Keep the existing controls overlay and its buttons alive while replacing media.
+        if (vlcToggleButton != null) vlcToggleButton.setText("▶ تشغيل");
+        if (playerSeekBar != null) playerSeekBar.setProgress(0);
+        if (playerTimeLabel != null) playerTimeLabel.setText("00:00 / 00:00");
+    }
+
+    private void updatePlaybackProgress() {
+        if (player == null || playerSeekBar == null || playerTimeLabel == null) return;
+        long duration = player.getLength();
+        long position = player.getTime();
+        if (duration <= 0 || position < 0) return;
+        if (!playerSeekBar.isPressed()) {
+            playerSeekBar.setProgress((int) Math.min(1000L, (position * 1000L) / duration));
+        }
+        playerTimeLabel.setText(formatPlaybackTime(position) + " / " + formatPlaybackTime(duration));
+    }
+
+    private String formatPlaybackTime(long milliseconds) {
+        long totalSeconds = Math.max(0, milliseconds / 1000L);
+        long hours = totalSeconds / 3600L;
+        long minutes = (totalSeconds % 3600L) / 60L;
+        long seconds = totalSeconds % 60L;
+        return hours > 0
+            ? String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+            : String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds);
+    }
+
+    private void showTrackSelectionDialog(boolean audio) {
+        if (player == null) {
+            Toast.makeText(this, "ابدأ تشغيل الفيديو أولاً", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        MediaPlayer.TrackDescription[] tracks = audio ? player.getAudioTracks() : player.getSpuTracks();
+        if (tracks == null || tracks.length == 0) {
+            Toast.makeText(this, audio ? "لا توجد مسارات صوت إضافية" : "لا توجد ترجمات مدمجة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[tracks.length];
+        int selected = -1;
+        int activeId = audio ? player.getAudioTrack() : player.getSpuTrack();
+        for (int i = 0; i < tracks.length; i++) {
+            labels[i] = tracks[i].name == null || tracks[i].name.trim().isEmpty()
+                ? (tracks[i].id == -1 ? "إيقاف" : "مسار " + (i + 1))
+                : tracks[i].name;
+            if (tracks[i].id == activeId) selected = i;
+        }
+        new AlertDialog.Builder(this)
+            .setTitle(audio ? "اختيار مسار الصوت" : "اختيار الترجمة")
+            .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                if (player != null) {
+                    if (audio) player.setAudioTrack(tracks[which].id);
+                    else player.setSpuTrack(tracks[which].id);
+                }
+                dialog.dismiss();
+            })
+            .setNegativeButton("إغلاق", null)
+            .show();
+    }
+
+    private void releasePlayer() {
+        exitPlayerFullscreen(false);
+        releasePlaybackForNewMedia();
         if (playerContainer != null) {
             if (playerContainer.getParent() instanceof ViewGroup) {
                 ((ViewGroup) playerContainer.getParent()).removeView(playerContainer);
             }
             playerContainer.removeAllViews();
             playerControlsOverlay = null;
+            playerSeekBar = null;
+            playerTimeLabel = null;
             playerContainer.setVisibility(View.GONE);
         }
         if (fullscreenButton != null) fullscreenButton.setText("⛶ ملء الشاشة");
-        if (vlcToggleButton != null) vlcToggleButton.setText("▶ تشغيل");
     }
 
     @Override public void onBackPressed() {
