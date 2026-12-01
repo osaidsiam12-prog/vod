@@ -1171,8 +1171,13 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private String formatPlaybackTime(long millis) {
-        long seconds = Math.max(0, millis / 1000);
-        return String.format(Locale.getDefault(), "%02d:%02d", seconds / 60, seconds % 60);
+        long totalSeconds = Math.max(0, millis / 1000L);
+        long hours = totalSeconds / 3600L;
+        long minutes = (totalSeconds % 3600L) / 60L;
+        long seconds = totalSeconds % 60L;
+        return hours > 0
+            ? String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+            : String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds);
     }
 
     private void savePlaybackProgress() {
@@ -1597,16 +1602,6 @@ public final class MainActivity extends AppCompatActivity {
             playerSeekBar.setProgress((int) Math.min(1000L, (position * 1000L) / duration));
         }
         playerTimeLabel.setText(formatPlaybackTime(position) + " / " + formatPlaybackTime(duration));
-    }
-
-    private String formatPlaybackTime(long milliseconds) {
-        long totalSeconds = Math.max(0, milliseconds / 1000L);
-        long hours = totalSeconds / 3600L;
-        long minutes = (totalSeconds % 3600L) / 60L;
-        long seconds = totalSeconds % 60L;
-        return hours > 0
-            ? String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
-            : String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds);
     }
 
     private void showTrackSelectionDialog(boolean audio) {
