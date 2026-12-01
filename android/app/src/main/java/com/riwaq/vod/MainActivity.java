@@ -84,6 +84,7 @@ public final class MainActivity extends AppCompatActivity {
     private LinearLayout detailsRoot;
     private FrameLayout fullscreenRoot;
     private Button fullscreenButton;
+    private Button fullscreenExitButton;
     private boolean playerFullscreen = false;
     private int previousSystemUiVisibility = 0;
     private Button vlcToggleButton;
@@ -1417,6 +1418,14 @@ public final class MainActivity extends AppCompatActivity {
         fullscreenRoot.setBackgroundColor(0xFF000000);
         playerContainer.setVisibility(View.VISIBLE);
         fullscreenRoot.addView(playerContainer, new FrameLayout.LayoutParams(-1, -1));
+        if (!isTelevisionDevice()) {
+            fullscreenExitButton = actionButton("✕ خروج");
+            FrameLayout.LayoutParams exitParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(48), Gravity.TOP | Gravity.END);
+            exitParams.setMargins(dp(12), dp(12), dp(12), dp(12));
+            fullscreenExitButton.setOnClickListener(v -> exitPlayerFullscreen(true));
+            fullscreenRoot.addView(fullscreenExitButton, exitParams);
+        }
         previousSystemUiVisibility = getWindow().getDecorView().getSystemUiVisibility();
         getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_FULLSCREEN |
@@ -1438,6 +1447,7 @@ public final class MainActivity extends AppCompatActivity {
         getWindow().getDecorView().setSystemUiVisibility(previousSystemUiVisibility);
         playerFullscreen = false;
         fullscreenRoot = null;
+        fullscreenExitButton = null;
         if (restoreDetails && detailsRoot != null) {
             if (playerContainer != null) {
                 playerContainer.setVisibility(View.VISIBLE);
