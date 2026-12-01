@@ -81,6 +81,7 @@ public final class MainActivity extends AppCompatActivity {
     private MediaPlayer player;
     private VLCVideoLayout playerView;
     private FrameLayout playerContainer;
+    private FrameLayout playerControlsOverlay;
     private LinearLayout detailsRoot;
     private FrameLayout fullscreenRoot;
     private Button fullscreenButton;
@@ -782,6 +783,11 @@ public final class MainActivity extends AppCompatActivity {
         LinearLayout.LayoutParams playerContainerParams = new LinearLayout.LayoutParams(-1, dp(240));
         playerContainerParams.bottomMargin = dp(8);
         root.addView(playerContainer, playerContainerParams);
+        // Controls are overlaid on the video surface, so they remain visible in fullscreen.
+        playerControlsOverlay = new FrameLayout(this);
+        playerControlsOverlay.setFocusable(false);
+        playerContainer.addView(playerControlsOverlay,
+            new FrameLayout.LayoutParams(-1, -1));
 
         ScrollView detailsScroll = new ScrollView(this);
         detailsScroll.setFillViewport(false);
@@ -920,7 +926,12 @@ public final class MainActivity extends AppCompatActivity {
             if (playerFullscreen) exitPlayerFullscreen(true);
             else enterPlayerFullscreen();
         });
-        details.addView(vlcControls, matchWrap());
+        FrameLayout.LayoutParams controlsParams = new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM);
+        controlsParams.setMargins(dp(8), 0, dp(8), dp(8));
+        vlcControls.setBackgroundColor(0xCC10131D);
+        playerControlsOverlay.addView(vlcControls, controlsParams);
         rewindButton.setOnClickListener(v -> {
             if (player != null) player.setTime(Math.max(0, player.getTime() - 10000));
         });
@@ -1130,8 +1141,13 @@ public final class MainActivity extends AppCompatActivity {
             if (playerView.getParent() instanceof ViewGroup) {
                 ((ViewGroup) playerView.getParent()).removeView(playerView);
             }
-            playerContainer.removeAllViews();
-            playerContainer.addView(playerView, new FrameLayout.LayoutParams(-1, -1));
+            // Keep the controls overlay; insert the VLC surface underneath it.
+            if (playerView.getParent() instanceof ViewGroup) {
+                ((ViewGroup) playerView.getParent()).removeView(playerView);
+            }
+            playerContainer.addView(playerView, 0,
+                new FrameLayout.LayoutParams(-1, -1));
+            if (playerControlsOverlay != null) playerControlsOverlay.bringToFront();
             playerContainer.setVisibility(View.VISIBLE);
             if (isTelevisionDevice()) enterPlayerFullscreen();
             player.attachViews(playerView, null, false, false);
@@ -1486,6 +1502,7 @@ public final class MainActivity extends AppCompatActivity {
                 ((ViewGroup) playerContainer.getParent()).removeView(playerContainer);
             }
             playerContainer.removeAllViews();
+            playerControlsOverlay = null;
             playerContainer.setVisibility(View.GONE);
         }
         if (fullscreenButton != null) fullscreenButton.setText("⛶ ملء الشاشة");
