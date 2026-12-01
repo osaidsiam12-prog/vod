@@ -968,10 +968,18 @@ public final class MainActivity extends AppCompatActivity {
         trackControls.setOrientation(LinearLayout.HORIZONTAL);
         Button audioTrackButton = actionButton("الصوت");
         Button subtitleTrackButton = actionButton("الترجمة");
+        Button nextEpisodeButton = actionButton("التالي");
+        nextEpisodeButton.setVisibility("episode".equals(type) ? View.VISIBLE : View.GONE);
         trackControls.addView(audioTrackButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
         trackControls.addView(subtitleTrackButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
+        trackControls.addView(nextEpisodeButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
         audioTrackButton.setOnClickListener(v -> showTrackSelectionDialog(true));
         subtitleTrackButton.setOnClickListener(v -> showTrackSelectionDialog(false));
+        nextEpisodeButton.setOnClickListener(v -> {
+            JSONObject next = findNextEpisode(item);
+            if (next == null) Toast.makeText(this, "هذه آخر حلقة متاحة", Toast.LENGTH_SHORT).show();
+            else showDetails(next);
+        });
 
         controlsPanel.addView(vlcControls, matchWrap());
         controlsPanel.addView(trackControls, matchWrap());
@@ -1028,6 +1036,30 @@ public final class MainActivity extends AppCompatActivity {
         for (JSONObject candidate : allItems) {
             if ("series".equals(candidate.optString("type", "")) &&
                     seriesId.equals(candidate.optString("id", "").trim())) return candidate;
+        }
+        return null;
+    }
+
+    private JSONObject findNextEpisode(JSONObject current) {
+        if (!"episode".equals(current.optString("type", ""))) return null;
+        String seriesId = current.optString("series_id", "").trim();
+        String seriesTitle = current.optString("series_title", "").trim();
+        String seriesOriginal = current.optString("original_title", "").trim();
+        List<JSONObject> episodes = new ArrayList<>();
+        for (JSONObject candidate : allItems) {
+            if (!"episode".equals(candidate.optString("type", ""))) continue;
+            boolean sameSeries = !seriesId.isEmpty() && seriesId.equals(candidate.optString("series_id", "").trim());
+            if (!sameSeries && !seriesTitle.isEmpty()) sameSeries = seriesTitle.equalsIgnoreCase(candidate.optString("series_title", "").trim());
+            if (!sameSeries && !seriesOriginal.isEmpty()) sameSeries = seriesOriginal.equalsIgnoreCase(candidate.optString("original_title", "").trim());
+            if (sameSeries) episodes.add(candidate);
+        }
+        Collections.sort(episodes, (left, right) -> {
+            int season = Integer.compare(left.optInt("season_number", 1), right.optInt("season_number", 1));
+            return season != 0 ? season : Integer.compare(left.optInt("episode_number", 0), right.optInt("episode_number", 0));
+        });
+        String currentId = current.optString("id", "");
+        for (int i = 0; i < episodes.size() - 1; i++) {
+            if (currentId.equals(episodes.get(i).optString("id", ""))) return episodes.get(i + 1);
         }
         return null;
     }
