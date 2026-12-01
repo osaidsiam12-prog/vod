@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Source-contract regression checks for the Android VLC surface lifecycle."""
+from pathlib import Path
+import re
+import unittest
+
+SOURCE = Path(__file__).resolve().parents[1] / "android/app/src/main/java/com/riwaq/vod/MainActivity.java"
+
+
+def method_body(source: str, signature: str) -> str:
+    start = source.find(signature)
+    if start < 0:
+        raise AssertionError(f"Missing method: {signature}")
+    opening = source.find("{", start)
+    depth = 0
+    for index in range(opening, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[opening + 1:index]
+    raise AssertionError(f"Unclosed method: {signature}")
+
+
+class VlcPlayerLayoutContractTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.source = SOURCE.read_text(encoding="utf-8")
+
+    def test_player_container_is_created_outside_details_scroll(self):
+        details = method_body(self.source, "private void showDetails(JSONObject item)")
+        container = details.find("playerContainer = new FrameLayout(this)")
+        scroll = details.find("ScrollView detailsScroll = new ScrollView(this)")
+        add_container = details.find("root.addView(playerContainer")
+        add_scroll = details.find("root.addView(detailsScroll")
+        self.assertGreaterEqual(container, 0, "showDetails must create a dedicated player container")
+        self.assertGreaterEqual(add_container, 0, "player container must be attached to root")
+        self.assertGreaterEqual(scroll, 0, "details ScrollView must still exist")
+        self.assertGreaterEqual(add_scroll, 0, "details ScrollView must be attached to root")
+        self.assertLess(add_container, add_scroll, "player container must sit outside and before the scrolling details")
+
+    def test_vlc_surface_is_attached_to_player_container_not_scroll_content(self):
+        details = method_body(self.source, "private void showDetails(JSONObject item)")
+        play = method_body(self.source, "private void play(String raw)")
+        self.assertNotIn("details.addView(playerView", details)
+        self.assertIn("playerContainer.addView(playerView", play)
+        self.assertIn("playerContainer.setVisibility(View.VISIBLE)", play)
+
+    def test_release_detaches_surface_and_hides_container(self):
+        release = method_body(self.source, "private void releasePlayer()")
+        self.assertIn("removeView(playerView)", release)
+        self.assertRegex(release, r"playerView\\s*=\\s*null")
+        self.assertIn("playerContainer.removeAllViews()", release)
+        self.assertIn("playerContainer.setVisibility(View.GONE)", release)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
