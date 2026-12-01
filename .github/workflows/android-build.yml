@@ -5,6 +5,7 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
+      - "scripts/test_vlc_player_layout.py"
   push:
     branches: ["main"]
     paths:
