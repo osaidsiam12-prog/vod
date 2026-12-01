@@ -1492,6 +1492,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     @Override protected void onStop() {
+        if (playerFullscreen) exitPlayerFullscreen(true);
         super.onStop();
         releasePlayer();
     }
