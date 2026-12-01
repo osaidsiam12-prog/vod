@@ -7,6 +7,7 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
@@ -25,14 +26,15 @@ import android.widget.LinearLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.SeekBar;
+import androidx.appcompat.app.AlertDialog;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.media3.common.MediaItem;
-import androidx.media3.common.PlaybackException;
-import androidx.media3.common.Player;
-import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.ui.PlayerView;
+import org.videolan.libvlc.LibVLC;
+import org.videolan.libvlc.Media;
+import org.videolan.libvlc.MediaPlayer;
+import org.videolan.libvlc.util.VLCVideoLayout;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -77,8 +79,26 @@ public final class MainActivity extends AppCompatActivity {
     private JSONObject playingItem;
     private String lastFocusedItemId = "";
     private String lastSearchQuery = "";
-    private ExoPlayer player;
-    private PlayerView playerView;
+    private LibVLC libVLC;
+    private MediaPlayer player;
+    private VLCVideoLayout playerView;
+    private FrameLayout playerContainer;
+    private FrameLayout playerControlsOverlay;
+    private LinearLayout detailsRoot;
+    private FrameLayout fullscreenRoot;
+    private Button fullscreenButton;
+    private Button fullscreenExitButton;
+    private boolean playerFullscreen = false;
+    private int previousSystemUiVisibility = 0;
+    private Button vlcToggleButton;
+    private SeekBar playerSeekBar;
+    private TextView playerTimeLabel;
+    private final Runnable progressUpdater = new Runnable() {
+        @Override public void run() {
+            updatePlaybackProgress();
+            if (player != null && player.isPlaying()) main.postDelayed(this, 750);
+        }
+    };
     private final Runnable progressSaver = new Runnable() {
         @Override public void run() {
             savePlaybackProgress();
@@ -98,24 +118,22 @@ public final class MainActivity extends AppCompatActivity {
             try {
                 boolean cloudConfigured = !BuildConfig.SUPABASE_URL.isEmpty()
                     && !BuildConfig.SUPABASE_ANON_KEY.isEmpty();
-                JSONArray items = null;
+                JSONArray items;
                 if (cloudConfigured) {
-                    try {
-                        String endpoint = BuildConfig.SUPABASE_URL.replaceAll("/+$", "")
-                            + "/rest/v1/published_catalog?select=data";
-                        JSONArray rows = new JSONArray(fetchCatalogPayload(endpoint, true));
-                        items = new JSONArray();
-                        for (int i = 0; i < rows.length(); i++) {
-                            JSONObject row = rows.optJSONObject(i);
-                            JSONObject data = row == null ? null : row.optJSONObject("data");
-                            if (data != null) items.put(data);
-                        }
-                        if (items.length() == 0) items = null;
-                    } catch (Exception cloudError) {
-                        android.util.Log.w("RiwaqCloud", "Supabase catalog unavailable; using static fallback", cloudError);
+                    String endpoint = BuildConfig.SUPABASE_URL.replaceAll("/+$", "")
+                        + "/rest/v1/published_catalog?select=data";
+                    JSONArray rows = new JSONArray(fetchCatalogPayload(endpoint, true));
+                    items = new JSONArray();
+                    for (int i = 0; i < rows.length(); i++) {
+                        JSONObject row = rows.optJSONObject(i);
+                        JSONObject data = row == null ? null : row.optJSONObject("data");
+                        if (data != null) items.put(data);
                     }
-                }
-                if (items == null) {
+                    if (items.length() == 0) {
+                        throw new IllegalStateException("الكتالوج السحابي لا يحتوي عناصر منشورة");
+                    }
+                } else {
+                    // Static catalog is a deliberate offline/development mode only.
                     JSONObject document = new JSONObject(fetchCatalogPayload(CATALOG_URL, false));
                     if (document.optInt("schema_version", -1) != 2) {
                         throw new IllegalStateException("إصدار بنية الكتالوج غير مدعوم");
@@ -149,8 +167,8 @@ public final class MainActivity extends AppCompatActivity {
             connection.setReadTimeout(20000);
             connection.setRequestProperty("Accept", "application/json");
             if (supabase) {
+                // Publishable keys are not JWTs: send them as apikey only.
                 connection.setRequestProperty("apikey", BuildConfig.SUPABASE_ANON_KEY);
-                connection.setRequestProperty("Authorization", "Bearer " + BuildConfig.SUPABASE_ANON_KEY);
             }
             int code = connection.getResponseCode();
             if (code != HttpURLConnection.HTTP_OK) throw new IllegalStateException("HTTP " + code);
@@ -768,6 +786,19 @@ public final class MainActivity extends AppCompatActivity {
         });
         root.addView(back, matchWrap());
 
+        // Keep the video surface outside the scrolling metadata so it remains visible.
+        detailsRoot = root;
+        playerContainer = new FrameLayout(this);
+        playerContainer.setVisibility(View.GONE);
+        LinearLayout.LayoutParams playerContainerParams = new LinearLayout.LayoutParams(-1, dp(240));
+        playerContainerParams.bottomMargin = dp(8);
+        root.addView(playerContainer, playerContainerParams);
+        // Controls are overlaid on the video surface, so they remain visible in fullscreen.
+        playerControlsOverlay = new FrameLayout(this);
+        playerControlsOverlay.setFocusable(false);
+        playerContainer.addView(playerControlsOverlay,
+            new FrameLayout.LayoutParams(-1, -1));
+
         ScrollView detailsScroll = new ScrollView(this);
         detailsScroll.setFillViewport(false);
         detailsScroll.setSmoothScrollingEnabled(true);
@@ -889,10 +920,89 @@ public final class MainActivity extends AppCompatActivity {
             details.addView(playbackStatus, matchWrap());
         }
 
-        playerView = new PlayerView(this);
-        playerView.setUseController(true);
-        playerView.setFocusable(true);
-        details.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
+        LinearLayout controlsPanel = new LinearLayout(this);
+        controlsPanel.setOrientation(LinearLayout.VERTICAL);
+        controlsPanel.setPadding(dp(8), dp(4), dp(8), dp(6));
+        controlsPanel.setBackgroundColor(0xE610131D);
+
+        playerSeekBar = new SeekBar(this);
+        playerSeekBar.setMax(1000);
+        playerSeekBar.setFocusable(true);
+        controlsPanel.addView(playerSeekBar, new LinearLayout.LayoutParams(-1, dp(34)));
+        playerTimeLabel = body("00:00 / 00:00");
+        playerTimeLabel.setTextSize(11);
+        playerTimeLabel.setGravity(Gravity.CENTER);
+        controlsPanel.addView(playerTimeLabel, matchWrap());
+        playerSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) { }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {
+                main.removeCallbacks(progressUpdater);
+            }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                if (player == null) return;
+                long duration = player.getLength();
+                if (duration > 0) player.setTime((duration * seekBar.getProgress()) / 1000L);
+                updatePlaybackProgress();
+                if (player.isPlaying()) main.postDelayed(progressUpdater, 750);
+            }
+        });
+
+        LinearLayout vlcControls = new LinearLayout(this);
+        vlcControls.setOrientation(LinearLayout.HORIZONTAL);
+        vlcControls.setGravity(Gravity.CENTER);
+        Button rewindButton = actionButton("⏪ 10");
+        vlcToggleButton = actionButton("▶ تشغيل");
+        Button forwardButton = actionButton("10 ⏩");
+        fullscreenButton = actionButton("⛶ ملء الشاشة");
+        fullscreenButton.setVisibility(isTelevisionDevice() ? View.GONE : View.VISIBLE);
+        vlcControls.addView(rewindButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        vlcControls.addView(vlcToggleButton, new LinearLayout.LayoutParams(0, dp(46), 1.2f));
+        vlcControls.addView(forwardButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        vlcControls.addView(fullscreenButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        fullscreenButton.setOnClickListener(v -> {
+            if (playerFullscreen) exitPlayerFullscreen(true);
+            else enterPlayerFullscreen();
+        });
+
+        LinearLayout trackControls = new LinearLayout(this);
+        trackControls.setOrientation(LinearLayout.HORIZONTAL);
+        Button audioTrackButton = actionButton("الصوت");
+        Button subtitleTrackButton = actionButton("الترجمة");
+        Button nextEpisodeButton = actionButton("التالي");
+        nextEpisodeButton.setVisibility("episode".equals(type) ? View.VISIBLE : View.GONE);
+        trackControls.addView(audioTrackButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
+        trackControls.addView(subtitleTrackButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
+        trackControls.addView(nextEpisodeButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
+        audioTrackButton.setOnClickListener(v -> showTrackSelectionDialog(true));
+        subtitleTrackButton.setOnClickListener(v -> showTrackSelectionDialog(false));
+        nextEpisodeButton.setOnClickListener(v -> {
+            JSONObject next = findNextEpisode(item);
+            if (next == null) Toast.makeText(this, "هذه آخر حلقة متاحة", Toast.LENGTH_SHORT).show();
+            else showDetails(next);
+        });
+
+        controlsPanel.addView(vlcControls, matchWrap());
+        controlsPanel.addView(trackControls, matchWrap());
+        FrameLayout.LayoutParams controlsParams = new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM);
+        controlsParams.setMargins(dp(6), 0, dp(6), dp(6));
+        playerControlsOverlay.addView(controlsPanel, controlsParams);
+        rewindButton.setOnClickListener(v -> {
+            if (player != null) player.setTime(Math.max(0, player.getTime() - 10000));
+        });
+        vlcToggleButton.setOnClickListener(v -> {
+            if (player == null) return;
+            if (player.isPlaying()) { player.pause(); vlcToggleButton.setText("▶ متابعة"); }
+            else { player.play(); vlcToggleButton.setText("⏸ إيقاف مؤقت"); }
+        });
+        forwardButton.setOnClickListener(v -> {
+            if (player != null) {
+                long duration = player.getLength();
+                long target = player.getTime() + 10000;
+                player.setTime(duration > 0 ? Math.min(duration, target) : target);
+            }
+        });
         play.setOnClickListener(v -> {
             if (directPlayable) play(item.optString("stream_url", ""));
             else if (cloudPlayable) showCloudPlaybackLogin(item, play);
@@ -926,6 +1036,30 @@ public final class MainActivity extends AppCompatActivity {
         for (JSONObject candidate : allItems) {
             if ("series".equals(candidate.optString("type", "")) &&
                     seriesId.equals(candidate.optString("id", "").trim())) return candidate;
+        }
+        return null;
+    }
+
+    private JSONObject findNextEpisode(JSONObject current) {
+        if (!"episode".equals(current.optString("type", ""))) return null;
+        String seriesId = current.optString("series_id", "").trim();
+        String seriesTitle = current.optString("series_title", "").trim();
+        String seriesOriginal = current.optString("original_title", "").trim();
+        List<JSONObject> episodes = new ArrayList<>();
+        for (JSONObject candidate : allItems) {
+            if (!"episode".equals(candidate.optString("type", ""))) continue;
+            boolean sameSeries = !seriesId.isEmpty() && seriesId.equals(candidate.optString("series_id", "").trim());
+            if (!sameSeries && !seriesTitle.isEmpty()) sameSeries = seriesTitle.equalsIgnoreCase(candidate.optString("series_title", "").trim());
+            if (!sameSeries && !seriesOriginal.isEmpty()) sameSeries = seriesOriginal.equalsIgnoreCase(candidate.optString("original_title", "").trim());
+            if (sameSeries) episodes.add(candidate);
+        }
+        Collections.sort(episodes, (left, right) -> {
+            int season = Integer.compare(left.optInt("season_number", 1), right.optInt("season_number", 1));
+            return season != 0 ? season : Integer.compare(left.optInt("episode_number", 0), right.optInt("episode_number", 0));
+        });
+        String currentId = current.optString("id", "");
+        for (int i = 0; i < episodes.size() - 1; i++) {
+            if (currentId.equals(episodes.get(i).optString("id", ""))) return episodes.get(i + 1);
         }
         return null;
     }
@@ -1037,17 +1171,21 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private String formatPlaybackTime(long millis) {
-        long seconds = Math.max(0, millis / 1000);
-        return String.format(Locale.getDefault(), "%02d:%02d", seconds / 60, seconds % 60);
+        long totalSeconds = Math.max(0, millis / 1000L);
+        long hours = totalSeconds / 3600L;
+        long minutes = (totalSeconds % 3600L) / 60L;
+        long seconds = totalSeconds % 60L;
+        return hours > 0
+            ? String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+            : String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds);
     }
 
     private void savePlaybackProgress() {
-        if (player == null || playingItem == null || !player.isCurrentMediaItemSeekable()) return;
+        if (player == null || playingItem == null) return;
         String id = playingItem.optString("id", "").trim();
-        if (id.isEmpty() || !playingItem.optBoolean("stream_authorized", false) ||
-                player.getPlaybackState() != Player.STATE_READY) return;
-        long position = player.getCurrentPosition();
-        long duration = player.getDuration();
+        if (id.isEmpty() || !playingItem.optBoolean("stream_authorized", false)) return;
+        long position = player.getTime();
+        long duration = player.getLength();
         if (position <= 0 || duration <= 0 || position >= duration) return;
         playbackPrefs().edit().putLong("position_ms_" + id, position)
             .putLong("duration_ms_" + id, duration)
@@ -1067,55 +1205,94 @@ public final class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "رابط التشغيل غير صالح أو غير معتمد", Toast.LENGTH_LONG).show();
             return;
         }
-        releasePlayer();
+        releasePlaybackForNewMedia();
         playingItem = selectedItem;
-        player = new ExoPlayer.Builder(this).build();
-        if (playerView == null) {
-            playerView = new PlayerView(this);
-            root.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
+        try {
+            if (libVLC == null) {
+                ArrayList<String> options = new ArrayList<>();
+                options.add("--network-caching=1500");
+                options.add("--file-caching=1000");
+                options.add("--avcodec-hw=any");
+                libVLC = new LibVLC(this, options);
+            }
+            player = new MediaPlayer(libVLC);
+            if (playerContainer == null) {
+                throw new IllegalStateException("مساحة عرض الفيديو غير جاهزة");
+            }
+            if (playerView == null) {
+                playerView = new VLCVideoLayout(this);
+                playerView.setFocusable(true);
+            }
+            if (playerView.getParent() instanceof ViewGroup) {
+                ((ViewGroup) playerView.getParent()).removeView(playerView);
+            }
+            // Keep the controls overlay; insert the VLC surface underneath it.
+            if (playerView.getParent() instanceof ViewGroup) {
+                ((ViewGroup) playerView.getParent()).removeView(playerView);
+            }
+            playerContainer.addView(playerView, 0,
+                new FrameLayout.LayoutParams(-1, -1));
+            if (playerControlsOverlay != null) playerControlsOverlay.bringToFront();
+            playerContainer.setVisibility(View.VISIBLE);
+            if (isTelevisionDevice()) enterPlayerFullscreen();
+            player.attachViews(playerView, null, false, false);
+            player.setEventListener(event -> main.post(() -> {
+                if (player == null || playingItem == null) return;
+                switch (event.type) {
+                    case MediaPlayer.Event.Buffering:
+                        Toast.makeText(MainActivity.this, "جارٍ تحميل الفيديو…", Toast.LENGTH_SHORT).show();
+                        break;
+                    case MediaPlayer.Event.Playing:
+                        if (vlcToggleButton != null) vlcToggleButton.setText("⏸ إيقاف مؤقت");
+                        long resumeAt = playbackPrefs().getLong("position_ms_" + playingItem.optString("id", ""), 0L);
+                        if (resumeAt > 0 && player.getTime() <= 0) player.setTime(resumeAt);
+                        main.removeCallbacks(progressSaver);
+                        main.postDelayed(progressSaver, 5000);
+                        main.removeCallbacks(progressUpdater);
+                        main.post(progressUpdater);
+                        String itemId = playingItem.optString("id", "");
+                        if (!itemId.isEmpty()) {
+                            android.content.SharedPreferences prefs = getSharedPreferences("riwaq_usage", MODE_PRIVATE);
+                            prefs.edit().putInt("play_count_" + itemId, prefs.getInt("play_count_" + itemId, 0) + 1).apply();
+                        }
+                        break;
+                    case MediaPlayer.Event.Paused:
+                        if (vlcToggleButton != null) vlcToggleButton.setText("▶ متابعة");
+                        main.removeCallbacks(progressUpdater);
+                        main.removeCallbacks(progressSaver);
+                        savePlaybackProgress();
+                        break;
+                    case MediaPlayer.Event.EndReached:
+                        main.removeCallbacks(progressUpdater);
+                        main.removeCallbacks(progressSaver);
+                        clearPlaybackProgress();
+                        if (vlcToggleButton != null) vlcToggleButton.setText("▶ إعادة التشغيل");
+                        break;
+                    case MediaPlayer.Event.EncounteredError:
+                        main.removeCallbacks(progressSaver);
+                        Toast.makeText(MainActivity.this, "تعذر تشغيل البث عبر VLC. تحقق من صلاحية الرابط ووجود الملف.", Toast.LENGTH_LONG).show();
+                        break;
+                    case MediaPlayer.Event.Stopped:
+                        main.removeCallbacks(progressUpdater);
+                        main.removeCallbacks(progressSaver);
+                        savePlaybackProgress();
+                        break;
+                    default:
+                        break;
+                }
+            }));
+            Media media = new Media(libVLC, Uri.parse(raw));
+            media.setHWDecoderEnabled(true, false);
+            media.addOption(":network-caching=1500");
+            player.setMedia(media);
+            media.release();
+            player.play();
+        } catch (Exception error) {
+            releasePlayer();
+            String message = error.getMessage() == null ? "خطأ في تهيئة VLC" : error.getMessage();
+            Toast.makeText(this, "تعذر تشغيل VLC: " + message, Toast.LENGTH_LONG).show();
         }
-        playerView.setPlayer(player);
-        final boolean[] countedPlay = {false};
-        player.addListener(new Player.Listener() {
-            @Override public void onPlaybackStateChanged(int state) {
-                if (state == Player.STATE_BUFFERING) Toast.makeText(MainActivity.this, "جارٍ تحميل الفيديو…", Toast.LENGTH_SHORT).show();
-                if (state == Player.STATE_READY) {
-                    long resumeAt = playbackPrefs().getLong("position_ms_" + playingItem.optString("id", ""), 0L);
-                    if (resumeAt > 0 && player.getCurrentPosition() == 0) player.seekTo(resumeAt);
-                    main.removeCallbacks(progressSaver);
-                    main.postDelayed(progressSaver, 5000);
-                }
-                if (state == Player.STATE_ENDED) {
-                    main.removeCallbacks(progressSaver);
-                    clearPlaybackProgress();
-                }
-                if (state == Player.STATE_READY && !countedPlay[0] && playingItem != null) {
-                    countedPlay[0] = true;
-                    String itemId = playingItem.optString("id", "");
-                    if (!itemId.isEmpty()) {
-                        android.content.SharedPreferences prefs = getSharedPreferences("riwaq_usage", MODE_PRIVATE);
-                        prefs.edit().putInt("play_count_" + itemId, prefs.getInt("play_count_" + itemId, 0) + 1).apply();
-                    }
-                }
-            }
-            @Override public void onIsPlayingChanged(boolean isPlaying) {
-                if (isPlaying) {
-                    main.removeCallbacks(progressSaver);
-                    main.postDelayed(progressSaver, 5000);
-                } else {
-                    main.removeCallbacks(progressSaver);
-                    savePlaybackProgress();
-                }
-            }
-            @Override public void onPlayerError(PlaybackException error) {
-                Toast.makeText(MainActivity.this, "تعذر التشغيل: " + PlaybackException.getErrorCodeName(error.errorCode), Toast.LENGTH_LONG).show();
-            }
-        });
-        player.setMediaItem(MediaItem.fromUri(Uri.parse(raw)));
-        player.prepare();
-        player.play();
     }
-
     private void showCloudPlaybackLogin(JSONObject item, Button playButton) {
         LinearLayout form = new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
@@ -1331,18 +1508,155 @@ public final class MainActivity extends AppCompatActivity {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
-    private void releasePlayer() {
+    private boolean isTelevisionDevice() {
+        android.content.res.Configuration configuration = getResources().getConfiguration();
+        return getPackageManager().hasSystemFeature("android.software.leanback") ||
+            (configuration.uiMode & android.content.res.Configuration.UI_MODE_TYPE_MASK) ==
+                android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
+    }
+
+    private void enterPlayerFullscreen() {
+        if (playerFullscreen || playerContainer == null) return;
+        if (playerContainer.getParent() instanceof ViewGroup) {
+            ((ViewGroup) playerContainer.getParent()).removeView(playerContainer);
+        }
+        fullscreenRoot = new FrameLayout(this);
+        fullscreenRoot.setBackgroundColor(0xFF000000);
+        playerContainer.setVisibility(View.VISIBLE);
+        fullscreenRoot.addView(playerContainer, new FrameLayout.LayoutParams(-1, -1));
+        if (!isTelevisionDevice()) {
+            fullscreenExitButton = actionButton("✕ خروج");
+            FrameLayout.LayoutParams exitParams = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(48), Gravity.TOP | Gravity.END);
+            exitParams.setMargins(dp(12), dp(12), dp(12), dp(12));
+            fullscreenExitButton.setOnClickListener(v -> exitPlayerFullscreen(true));
+            fullscreenRoot.addView(fullscreenExitButton, exitParams);
+        }
+        previousSystemUiVisibility = getWindow().getDecorView().getSystemUiVisibility();
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_FULLSCREEN |
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        playerFullscreen = true;
+        setContentView(fullscreenRoot);
+        if (fullscreenButton != null) fullscreenButton.setText("⛶ خروج من ملء الشاشة");
+    }
+
+    private void exitPlayerFullscreen(boolean restoreDetails) {
+        if (!playerFullscreen) return;
+        if (playerContainer != null && playerContainer.getParent() instanceof ViewGroup) {
+            ((ViewGroup) playerContainer.getParent()).removeView(playerContainer);
+        }
+        getWindow().getDecorView().setSystemUiVisibility(previousSystemUiVisibility);
+        playerFullscreen = false;
+        fullscreenRoot = null;
+        fullscreenExitButton = null;
+        if (restoreDetails && detailsRoot != null) {
+            if (playerContainer != null) {
+                // Preserve VLCVideoLayout and its attached surface when leaving fullscreen.
+                // Only reparent the container; never clear its children while playback is active.
+                playerContainer.setVisibility(View.VISIBLE);
+                if (playerContainer.getParent() instanceof ViewGroup) {
+                    ((ViewGroup) playerContainer.getParent()).removeView(playerContainer);
+                }
+                detailsRoot.addView(playerContainer, 1,
+                    new LinearLayout.LayoutParams(-1, dp(240)));
+            }
+            setContentView(detailsRoot);
+        }
+        if (fullscreenButton != null) fullscreenButton.setText("⛶ ملء الشاشة");
+    }
+
+    private void releasePlaybackForNewMedia() {
         main.removeCallbacks(progressSaver);
+        main.removeCallbacks(progressUpdater);
         savePlaybackProgress();
         if (player != null) {
-            if (playerView != null) playerView.setPlayer(null);
-            player.release();
+            try { player.stop(); player.detachViews(); player.release(); }
+            catch (Exception ignored) { }
             player = null;
-            playingItem = null;
         }
+        playingItem = null;
+        if (libVLC != null) { libVLC.release(); libVLC = null; }
+        if (playerView != null) {
+            if (playerView.getParent() instanceof ViewGroup) {
+                ((ViewGroup) playerView.getParent()).removeView(playerView);
+            }
+            playerView = null;
+        }
+        // Keep the existing controls overlay and its buttons alive while replacing media.
+        if (vlcToggleButton != null) vlcToggleButton.setText("▶ تشغيل");
+        if (playerSeekBar != null) playerSeekBar.setProgress(0);
+        if (playerTimeLabel != null) playerTimeLabel.setText("00:00 / 00:00");
+    }
+
+    private void updatePlaybackProgress() {
+        if (player == null || playerSeekBar == null || playerTimeLabel == null) return;
+        long duration = player.getLength();
+        long position = player.getTime();
+        if (duration <= 0 || position < 0) return;
+        if (!playerSeekBar.isPressed()) {
+            playerSeekBar.setProgress((int) Math.min(1000L, (position * 1000L) / duration));
+        }
+        playerTimeLabel.setText(formatPlaybackTime(position) + " / " + formatPlaybackTime(duration));
+    }
+
+    private void showTrackSelectionDialog(boolean audio) {
+        if (player == null) {
+            Toast.makeText(this, "ابدأ تشغيل الفيديو أولاً", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        MediaPlayer.TrackDescription[] tracks = audio ? player.getAudioTracks() : player.getSpuTracks();
+        if (tracks == null || tracks.length == 0) {
+            Toast.makeText(this, audio ? "لا توجد مسارات صوت إضافية" : "لا توجد ترجمات مدمجة", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[tracks.length];
+        int selected = -1;
+        int activeId = audio ? player.getAudioTrack() : player.getSpuTrack();
+        for (int i = 0; i < tracks.length; i++) {
+            labels[i] = tracks[i].name == null || tracks[i].name.trim().isEmpty()
+                ? (tracks[i].id == -1 ? "إيقاف" : "مسار " + (i + 1))
+                : tracks[i].name;
+            if (tracks[i].id == activeId) selected = i;
+        }
+        new AlertDialog.Builder(this)
+            .setTitle(audio ? "اختيار مسار الصوت" : "اختيار الترجمة")
+            .setSingleChoiceItems(labels, selected, (dialog, which) -> {
+                if (player != null) {
+                    if (audio) player.setAudioTrack(tracks[which].id);
+                    else player.setSpuTrack(tracks[which].id);
+                }
+                dialog.dismiss();
+            })
+            .setNegativeButton("إغلاق", null)
+            .show();
+    }
+
+    private void releasePlayer() {
+        exitPlayerFullscreen(false);
+        releasePlaybackForNewMedia();
+        if (playerContainer != null) {
+            if (playerContainer.getParent() instanceof ViewGroup) {
+                ((ViewGroup) playerContainer.getParent()).removeView(playerContainer);
+            }
+            playerContainer.removeAllViews();
+            playerControlsOverlay = null;
+            playerSeekBar = null;
+            playerTimeLabel = null;
+            playerContainer.setVisibility(View.GONE);
+        }
+        if (fullscreenButton != null) fullscreenButton.setText("⛶ ملء الشاشة");
     }
 
     @Override public void onBackPressed() {
+        if (playerFullscreen) {
+            exitPlayerFullscreen(true);
+            return;
+        }
         if (selectedItem != null) {
             selectedItem = null;
             showLibrary();
@@ -1352,6 +1666,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     @Override protected void onStop() {
+        if (playerFullscreen) exitPlayerFullscreen(true);
         super.onStop();
         releasePlayer();
     }

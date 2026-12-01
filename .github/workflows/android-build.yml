@@ -5,11 +5,13 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
+      - "scripts/test_vlc_player_layout.py"
   push:
-    branches: ["main"]
+    branches: ["main", "feat/riwaq-libvlc-player"]
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
+      - "scripts/test_vlc_player_layout.py"
 
 permissions:
   contents: read
@@ -26,6 +28,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Verify VLC player layout contract
+        run: python scripts/test_vlc_player_layout.py
       - name: Build debug APK
         working-directory: android
         run: gradle assembleDebug --no-daemon
