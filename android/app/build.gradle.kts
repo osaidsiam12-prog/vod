@@ -32,5 +32,9 @@ dependencies {
     implementation("androidx.core:core:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     // VideoLAN LibVLC native playback engine.
-    implementation("org.videolan.android:libvlc-all:3.6.5")
+    implementation("org.videolan.android:libvlc-all:3.6.5") {
+        // Avoid duplicate classes from legacy split Kotlin stdlib dependencies.
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk7")
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
+    }
 }
