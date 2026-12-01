@@ -7,10 +7,11 @@ on:
       - ".github/workflows/android-build.yml"
       - "scripts/test_vlc_player_layout.py"
   push:
-    branches: ["main"]
+    branches: ["main", "feat/riwaq-libvlc-player"]
     paths:
       - "android/**"
       - ".github/workflows/android-build.yml"
+      - "scripts/test_vlc_player_layout.py"
 
 permissions:
   contents: read
