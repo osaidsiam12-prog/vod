@@ -32,5 +32,5 @@ dependencies {
     implementation("androidx.core:core:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     // VideoLAN LibVLC native playback engine.
-    implementation("org.videolan.android:libvlc-all:3.7.8")
+    implementation("org.videolan.android:libvlc-all:3.6.5")
 }
