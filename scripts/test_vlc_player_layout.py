@@ -72,6 +72,14 @@ class VlcPlayerLayoutContractTest(unittest.TestCase):
         self.assertIn("if (playerFullscreen)", back)
         self.assertIn("exitPlayerFullscreen(true)", back)
 
+    def test_leaving_fullscreen_preserves_vlc_surface(self):
+        exit_method = method_body(self.source, "private void exitPlayerFullscreen(boolean restoreDetails)")
+        self.assertNotIn("playerContainer.removeAllViews()", exit_method)
+        self.assertIn("removeView(playerContainer)", exit_method)
+        self.assertIn("detailsRoot.addView(playerContainer", exit_method)
+        release = method_body(self.source, "private void releasePlayer()")
+        self.assertIn("playerContainer.removeAllViews()", release)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
