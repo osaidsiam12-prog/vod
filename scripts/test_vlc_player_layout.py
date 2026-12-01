@@ -107,6 +107,11 @@ class VlcPlayerLayoutContractTest(unittest.TestCase):
         self.assertIn("getAudioTracks()", self.source)
         self.assertIn("getSpuTracks()", self.source)
 
+    def test_playback_time_formatter_is_single_and_handles_hours(self):
+        self.assertEqual(self.source.count("private String formatPlaybackTime("), 1)
+        formatter = method_body(self.source, "private String formatPlaybackTime(long millis)")
+        self.assertIn("hours > 0", formatter)
+
     def test_next_episode_control_uses_same_series_order(self):
         details = method_body(self.source, "private void showDetails(JSONObject item)")
         self.assertIn('actionButton("التالي")', details)
