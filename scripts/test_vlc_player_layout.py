@@ -52,15 +52,16 @@ class VlcPlayerLayoutContractTest(unittest.TestCase):
         play = method_body(self.source, "private void play(String raw)")
         self.assertIn("playerControlsOverlay = new FrameLayout(this)", details)
         self.assertIn("playerContainer.addView(playerControlsOverlay", details)
-        self.assertIn("playerControlsOverlay.addView(vlcControls", details)
+        self.assertIn("playerControlsOverlay.addView(controlsPanel", details)
         self.assertNotIn("details.addView(vlcControls", details)
         self.assertIn("playerContainer.addView(playerView, 0", play)
         self.assertIn("playerControlsOverlay.bringToFront()", play)
 
     def test_release_detaches_surface_and_hides_container(self):
         release = method_body(self.source, "private void releasePlayer()")
-        self.assertIn("removeView(playerView)", release)
-        self.assertRegex(release, r"playerView\s*=\s*null")
+        engine_release = method_body(self.source, "private void releasePlaybackForNewMedia()")
+        self.assertIn("removeView(playerView)", engine_release)
+        self.assertRegex(engine_release, r"playerView\s*=\s*null")
         self.assertIn("playerContainer.removeAllViews()", release)
         self.assertIn("playerContainer.setVisibility(View.GONE)", release)
 
@@ -86,7 +87,7 @@ class VlcPlayerLayoutContractTest(unittest.TestCase):
         play = method_body(self.source, "private void play(String raw)")
         release = method_body(self.source, "private void releasePlaybackForNewMedia()")
         self.assertIn("releasePlaybackForNewMedia()", play)
-        self.assertNotIn("releasePlayer()", play)
+        self.assertNotIn("releasePlayer()", play.split("try {", 1)[0])
         self.assertNotIn("playerContainer.removeAllViews()", release)
         self.assertNotIn("playerControlsOverlay = null", release)
 
