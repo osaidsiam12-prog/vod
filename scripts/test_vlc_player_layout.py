@@ -67,6 +67,7 @@ class VlcPlayerLayoutContractTest(unittest.TestCase):
         exit_method = method_body(self.source, "private void exitPlayerFullscreen(boolean restoreDetails)")
         back = method_body(self.source, "public void onBackPressed()")
         self.assertIn("fullscreenRoot.addView(playerContainer", enter)
+        self.assertIn("fullscreenExitButton.setOnClickListener", enter)
         self.assertIn("detailsRoot.addView(playerContainer", exit_method)
         self.assertIn("if (playerFullscreen)", back)
         self.assertIn("exitPlayerFullscreen(true)", back)
