@@ -966,8 +966,8 @@ public final class MainActivity extends AppCompatActivity {
 
         LinearLayout trackControls = new LinearLayout(this);
         trackControls.setOrientation(LinearLayout.HORIZONTAL);
-        Button audioTrackButton = actionButton("音 الصوت");
-        Button subtitleTrackButton = actionButton("字幕 الترجمة");
+        Button audioTrackButton = actionButton("الصوت");
+        Button subtitleTrackButton = actionButton("الترجمة");
         trackControls.addView(audioTrackButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
         trackControls.addView(subtitleTrackButton, new LinearLayout.LayoutParams(0, dp(42), 1f));
         audioTrackButton.setOnClickListener(v -> showTrackSelectionDialog(true));
@@ -1226,6 +1226,7 @@ public final class MainActivity extends AppCompatActivity {
                         savePlaybackProgress();
                         break;
                     case MediaPlayer.Event.EndReached:
+                        main.removeCallbacks(progressUpdater);
                         main.removeCallbacks(progressSaver);
                         clearPlaybackProgress();
                         if (vlcToggleButton != null) vlcToggleButton.setText("▶ إعادة التشغيل");
