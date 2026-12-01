@@ -47,6 +47,16 @@ class VlcPlayerLayoutContractTest(unittest.TestCase):
         self.assertIn("playerContainer.addView(playerView", play)
         self.assertIn("playerContainer.setVisibility(View.VISIBLE)", play)
 
+    def test_playback_controls_are_overlaid_on_video_surface(self):
+        details = method_body(self.source, "private void showDetails(JSONObject item)")
+        play = method_body(self.source, "private void play(String raw)")
+        self.assertIn("playerControlsOverlay = new FrameLayout(this)", details)
+        self.assertIn("playerContainer.addView(playerControlsOverlay", details)
+        self.assertIn("playerControlsOverlay.addView(vlcControls", details)
+        self.assertNotIn("details.addView(vlcControls", details)
+        self.assertIn("playerContainer.addView(playerView, 0", play)
+        self.assertIn("playerControlsOverlay.bringToFront()", play)
+
     def test_release_detaches_surface_and_hides_container(self):
         release = method_body(self.source, "private void releasePlayer()")
         self.assertIn("removeView(playerView)", release)
