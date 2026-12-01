@@ -28,11 +28,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.media3.common.MediaItem;
-import androidx.media3.common.PlaybackException;
-import androidx.media3.common.Player;
-import androidx.media3.exoplayer.ExoPlayer;
-import androidx.media3.ui.PlayerView;
+import org.videolan.libvlc.LibVLC;
+import org.videolan.libvlc.Media;
+import org.videolan.libvlc.MediaPlayer;
+import org.videolan.libvlc.util.VLCVideoLayout;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -77,8 +76,10 @@ public final class MainActivity extends AppCompatActivity {
     private JSONObject playingItem;
     private String lastFocusedItemId = "";
     private String lastSearchQuery = "";
-    private ExoPlayer player;
-    private PlayerView playerView;
+    private LibVLC libVLC;
+    private MediaPlayer player;
+    private VLCVideoLayout playerView;
+    private Button vlcToggleButton;
     private final Runnable progressSaver = new Runnable() {
         @Override public void run() {
             savePlaybackProgress();
@@ -889,10 +890,35 @@ public final class MainActivity extends AppCompatActivity {
             details.addView(playbackStatus, matchWrap());
         }
 
-        playerView = new PlayerView(this);
-        playerView.setUseController(true);
+        playerView = new VLCVideoLayout(this);
         playerView.setFocusable(true);
         details.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
+
+        LinearLayout vlcControls = new LinearLayout(this);
+        vlcControls.setOrientation(LinearLayout.HORIZONTAL);
+        vlcControls.setGravity(Gravity.CENTER);
+        Button rewindButton = actionButton("⏪ 10");
+        vlcToggleButton = actionButton("▶ تشغيل");
+        Button forwardButton = actionButton("10 ⏩");
+        vlcControls.addView(rewindButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        vlcControls.addView(vlcToggleButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        vlcControls.addView(forwardButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        details.addView(vlcControls, matchWrap());
+        rewindButton.setOnClickListener(v -> {
+            if (player != null) player.setTime(Math.max(0, player.getTime() - 10000));
+        });
+        vlcToggleButton.setOnClickListener(v -> {
+            if (player == null) return;
+            if (player.isPlaying()) { player.pause(); vlcToggleButton.setText("▶ متابعة"); }
+            else { player.play(); vlcToggleButton.setText("⏸ إيقاف مؤقت"); }
+        });
+        forwardButton.setOnClickListener(v -> {
+            if (player != null) {
+                long duration = player.getLength();
+                long target = player.getTime() + 10000;
+                player.setTime(duration > 0 ? Math.min(duration, target) : target);
+            }
+        });
         play.setOnClickListener(v -> {
             if (directPlayable) play(item.optString("stream_url", ""));
             else if (cloudPlayable) showCloudPlaybackLogin(item, play);
@@ -1042,12 +1068,11 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void savePlaybackProgress() {
-        if (player == null || playingItem == null || !player.isCurrentMediaItemSeekable()) return;
+        if (player == null || playingItem == null) return;
         String id = playingItem.optString("id", "").trim();
-        if (id.isEmpty() || !playingItem.optBoolean("stream_authorized", false) ||
-                player.getPlaybackState() != Player.STATE_READY) return;
-        long position = player.getCurrentPosition();
-        long duration = player.getDuration();
+        if (id.isEmpty() || !playingItem.optBoolean("stream_authorized", false)) return;
+        long position = player.getTime();
+        long duration = player.getLength();
         if (position <= 0 || duration <= 0 || position >= duration) return;
         playbackPrefs().edit().putLong("position_ms_" + id, position)
             .putLong("duration_ms_" + id, duration)
@@ -1069,53 +1094,72 @@ public final class MainActivity extends AppCompatActivity {
         }
         releasePlayer();
         playingItem = selectedItem;
-        player = new ExoPlayer.Builder(this).build();
-        if (playerView == null) {
-            playerView = new PlayerView(this);
-            root.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
+        try {
+            if (libVLC == null) {
+                ArrayList<String> options = new ArrayList<>();
+                options.add("--network-caching=1500");
+                options.add("--file-caching=1000");
+                options.add("--avcodec-hw=any");
+                libVLC = new LibVLC(this, options);
+            }
+            player = new MediaPlayer(libVLC);
+            if (playerView == null) {
+                playerView = new VLCVideoLayout(this);
+                root.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
+            }
+            player.attachViews(playerView, null, false, false);
+            player.setEventListener(event -> main.post(() -> {
+                if (player == null || playingItem == null) return;
+                switch (event.type) {
+                    case MediaPlayer.Event.Buffering:
+                        Toast.makeText(MainActivity.this, "جارٍ تحميل الفيديو…", Toast.LENGTH_SHORT).show();
+                        break;
+                    case MediaPlayer.Event.Playing:
+                        if (vlcToggleButton != null) vlcToggleButton.setText("⏸ إيقاف مؤقت");
+                        long resumeAt = playbackPrefs().getLong("position_ms_" + playingItem.optString("id", ""), 0L);
+                        if (resumeAt > 0 && player.getTime() <= 0) player.setTime(resumeAt);
+                        main.removeCallbacks(progressSaver);
+                        main.postDelayed(progressSaver, 5000);
+                        String itemId = playingItem.optString("id", "");
+                        if (!itemId.isEmpty()) {
+                            android.content.SharedPreferences prefs = getSharedPreferences("riwaq_usage", MODE_PRIVATE);
+                            prefs.edit().putInt("play_count_" + itemId, prefs.getInt("play_count_" + itemId, 0) + 1).apply();
+                        }
+                        break;
+                    case MediaPlayer.Event.Paused:
+                        if (vlcToggleButton != null) vlcToggleButton.setText("▶ متابعة");
+                        main.removeCallbacks(progressSaver);
+                        savePlaybackProgress();
+                        break;
+                    case MediaPlayer.Event.EndReached:
+                        main.removeCallbacks(progressSaver);
+                        clearPlaybackProgress();
+                        if (vlcToggleButton != null) vlcToggleButton.setText("▶ إعادة التشغيل");
+                        break;
+                    case MediaPlayer.Event.EncounteredError:
+                        main.removeCallbacks(progressSaver);
+                        Toast.makeText(MainActivity.this, "تعذر تشغيل البث عبر VLC. تحقق من صلاحية الرابط ووجود الملف.", Toast.LENGTH_LONG).show();
+                        break;
+                    case MediaPlayer.Event.Stopped:
+                        main.removeCallbacks(progressSaver);
+                        savePlaybackProgress();
+                        break;
+                    default:
+                        break;
+                }
+            }));
+            Media media = new Media(libVLC, Uri.parse(raw));
+            media.setHWDecoderEnabled(true, false);
+            media.addOption(":network-caching=1500");
+            player.setMedia(media);
+            media.release();
+            player.play();
+        } catch (Exception error) {
+            releasePlayer();
+            String message = error.getMessage() == null ? "خطأ في تهيئة VLC" : error.getMessage();
+            Toast.makeText(this, "تعذر تشغيل VLC: " + message, Toast.LENGTH_LONG).show();
         }
-        playerView.setPlayer(player);
-        final boolean[] countedPlay = {false};
-        player.addListener(new Player.Listener() {
-            @Override public void onPlaybackStateChanged(int state) {
-                if (state == Player.STATE_BUFFERING) Toast.makeText(MainActivity.this, "جارٍ تحميل الفيديو…", Toast.LENGTH_SHORT).show();
-                if (state == Player.STATE_READY) {
-                    long resumeAt = playbackPrefs().getLong("position_ms_" + playingItem.optString("id", ""), 0L);
-                    if (resumeAt > 0 && player.getCurrentPosition() == 0) player.seekTo(resumeAt);
-                    main.removeCallbacks(progressSaver);
-                    main.postDelayed(progressSaver, 5000);
-                }
-                if (state == Player.STATE_ENDED) {
-                    main.removeCallbacks(progressSaver);
-                    clearPlaybackProgress();
-                }
-                if (state == Player.STATE_READY && !countedPlay[0] && playingItem != null) {
-                    countedPlay[0] = true;
-                    String itemId = playingItem.optString("id", "");
-                    if (!itemId.isEmpty()) {
-                        android.content.SharedPreferences prefs = getSharedPreferences("riwaq_usage", MODE_PRIVATE);
-                        prefs.edit().putInt("play_count_" + itemId, prefs.getInt("play_count_" + itemId, 0) + 1).apply();
-                    }
-                }
-            }
-            @Override public void onIsPlayingChanged(boolean isPlaying) {
-                if (isPlaying) {
-                    main.removeCallbacks(progressSaver);
-                    main.postDelayed(progressSaver, 5000);
-                } else {
-                    main.removeCallbacks(progressSaver);
-                    savePlaybackProgress();
-                }
-            }
-            @Override public void onPlayerError(PlaybackException error) {
-                Toast.makeText(MainActivity.this, "تعذر التشغيل: " + PlaybackException.getErrorCodeName(error.errorCode), Toast.LENGTH_LONG).show();
-            }
-        });
-        player.setMediaItem(MediaItem.fromUri(Uri.parse(raw)));
-        player.prepare();
-        player.play();
     }
-
     private void showCloudPlaybackLogin(JSONObject item, Button playButton) {
         LinearLayout form = new LinearLayout(this);
         form.setOrientation(LinearLayout.VERTICAL);
@@ -1335,11 +1379,13 @@ public final class MainActivity extends AppCompatActivity {
         main.removeCallbacks(progressSaver);
         savePlaybackProgress();
         if (player != null) {
-            if (playerView != null) playerView.setPlayer(null);
-            player.release();
+            try { player.stop(); player.detachViews(); player.release(); }
+            catch (Exception ignored) { }
             player = null;
             playingItem = null;
         }
+        if (libVLC != null) { libVLC.release(); libVLC = null; }
+        if (vlcToggleButton != null) vlcToggleButton.setText("▶ تشغيل");
     }
 
     @Override public void onBackPressed() {
