@@ -1,8 +1,15 @@
 plugins { id("com.android.application") }
 
-val supabaseUrl = providers.gradleProperty("SUPABASE_URL").orElse("").get()
-val supabaseAnonKey = providers.gradleProperty("SUPABASE_ANON_KEY").orElse("").get()
-val mediaGatewayUrl = providers.gradleProperty("MEDIA_GATEWAY_URL").orElse("https://riwaq-media-gateway.osaid-siam12.workers.dev").get()
+// Public client configuration only. Never put a Supabase secret/service-role key here.
+val supabaseUrl = providers.gradleProperty("SUPABASE_URL")
+    .orElse(providers.environmentVariable("SUPABASE_URL"))
+    .orElse("https://ohuoklfmbxhsqngjkxdn.supabase.co").get()
+val supabaseAnonKey = providers.gradleProperty("SUPABASE_ANON_KEY")
+    .orElse(providers.environmentVariable("SUPABASE_ANON_KEY"))
+    .orElse("sb_publishable_Oh3eEoPgCRcVKN7PE0IqPA_RJxkkiOp").get()
+val mediaGatewayUrl = providers.gradleProperty("MEDIA_GATEWAY_URL")
+    .orElse(providers.environmentVariable("MEDIA_GATEWAY_URL"))
+    .orElse("https://riwaq-media-gateway.osaid-siam12.workers.dev").get()
 
 android {
     namespace = "com.riwaq.vod"
