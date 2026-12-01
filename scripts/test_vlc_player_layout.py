@@ -50,7 +50,7 @@ class VlcPlayerLayoutContractTest(unittest.TestCase):
     def test_release_detaches_surface_and_hides_container(self):
         release = method_body(self.source, "private void releasePlayer()")
         self.assertIn("removeView(playerView)", release)
-        self.assertRegex(release, r"playerView\\s*=\\s*null")
+        self.assertRegex(release, r"playerView\s*=\s*null")
         self.assertIn("playerContainer.removeAllViews()", release)
         self.assertIn("playerContainer.setVisibility(View.GONE)", release)
 
