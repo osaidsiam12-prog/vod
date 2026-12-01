@@ -106,6 +106,12 @@ class VlcPlayerLayoutContractTest(unittest.TestCase):
         self.assertIn("getAudioTracks()", self.source)
         self.assertIn("getSpuTracks()", self.source)
 
+    def test_next_episode_control_uses_same_series_order(self):
+        details = method_body(self.source, "private void showDetails(JSONObject item)")
+        self.assertIn('actionButton("التالي")', details)
+        self.assertIn("findNextEpisode(item)", details)
+        self.assertIn("private JSONObject findNextEpisode(JSONObject current)", self.source)
+
     def test_leaving_fullscreen_preserves_vlc_surface(self):
         exit_method = method_body(self.source, "private void exitPlayerFullscreen(boolean restoreDetails)")
         self.assertNotIn("playerContainer.removeAllViews()", exit_method)
