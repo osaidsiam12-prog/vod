@@ -99,24 +99,22 @@ public final class MainActivity extends AppCompatActivity {
             try {
                 boolean cloudConfigured = !BuildConfig.SUPABASE_URL.isEmpty()
                     && !BuildConfig.SUPABASE_ANON_KEY.isEmpty();
-                JSONArray items = null;
+                JSONArray items;
                 if (cloudConfigured) {
-                    try {
-                        String endpoint = BuildConfig.SUPABASE_URL.replaceAll("/+$", "")
-                            + "/rest/v1/published_catalog?select=data";
-                        JSONArray rows = new JSONArray(fetchCatalogPayload(endpoint, true));
-                        items = new JSONArray();
-                        for (int i = 0; i < rows.length(); i++) {
-                            JSONObject row = rows.optJSONObject(i);
-                            JSONObject data = row == null ? null : row.optJSONObject("data");
-                            if (data != null) items.put(data);
-                        }
-                        if (items.length() == 0) items = null;
-                    } catch (Exception cloudError) {
-                        android.util.Log.w("RiwaqCloud", "Supabase catalog unavailable; using static fallback", cloudError);
+                    String endpoint = BuildConfig.SUPABASE_URL.replaceAll("/+$", "")
+                        + "/rest/v1/published_catalog?select=data";
+                    JSONArray rows = new JSONArray(fetchCatalogPayload(endpoint, true));
+                    items = new JSONArray();
+                    for (int i = 0; i < rows.length(); i++) {
+                        JSONObject row = rows.optJSONObject(i);
+                        JSONObject data = row == null ? null : row.optJSONObject("data");
+                        if (data != null) items.put(data);
                     }
-                }
-                if (items == null) {
+                    if (items.length() == 0) {
+                        throw new IllegalStateException("الكتالوج السحابي لا يحتوي عناصر منشورة");
+                    }
+                } else {
+                    // Static catalog is a deliberate offline/development mode only.
                     JSONObject document = new JSONObject(fetchCatalogPayload(CATALOG_URL, false));
                     if (document.optInt("schema_version", -1) != 2) {
                         throw new IllegalStateException("إصدار بنية الكتالوج غير مدعوم");
@@ -150,8 +148,8 @@ public final class MainActivity extends AppCompatActivity {
             connection.setReadTimeout(20000);
             connection.setRequestProperty("Accept", "application/json");
             if (supabase) {
+                // Publishable keys are not JWTs: send them as apikey only.
                 connection.setRequestProperty("apikey", BuildConfig.SUPABASE_ANON_KEY);
-                connection.setRequestProperty("Authorization", "Bearer " + BuildConfig.SUPABASE_ANON_KEY);
             }
             int code = connection.getResponseCode();
             if (code != HttpURLConnection.HTTP_OK) throw new IllegalStateException("HTTP " + code);
