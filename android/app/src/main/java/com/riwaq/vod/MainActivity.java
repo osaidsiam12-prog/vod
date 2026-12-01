@@ -7,6 +7,7 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.content.Context;
@@ -79,6 +80,7 @@ public final class MainActivity extends AppCompatActivity {
     private LibVLC libVLC;
     private MediaPlayer player;
     private VLCVideoLayout playerView;
+    private FrameLayout playerContainer;
     private Button vlcToggleButton;
     private final Runnable progressSaver = new Runnable() {
         @Override public void run() {
@@ -767,6 +769,13 @@ public final class MainActivity extends AppCompatActivity {
         });
         root.addView(back, matchWrap());
 
+        // Keep the video surface outside the scrolling metadata so it remains visible.
+        playerContainer = new FrameLayout(this);
+        playerContainer.setVisibility(View.GONE);
+        LinearLayout.LayoutParams playerContainerParams = new LinearLayout.LayoutParams(-1, dp(240));
+        playerContainerParams.bottomMargin = dp(8);
+        root.addView(playerContainer, playerContainerParams);
+
         ScrollView detailsScroll = new ScrollView(this);
         detailsScroll.setFillViewport(false);
         detailsScroll.setSmoothScrollingEnabled(true);
@@ -887,10 +896,6 @@ public final class MainActivity extends AppCompatActivity {
             playbackStatus.setTextColor(0xFF9AA3B2);
             details.addView(playbackStatus, matchWrap());
         }
-
-        playerView = new VLCVideoLayout(this);
-        playerView.setFocusable(true);
-        details.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
 
         LinearLayout vlcControls = new LinearLayout(this);
         vlcControls.setOrientation(LinearLayout.HORIZONTAL);
@@ -1101,10 +1106,19 @@ public final class MainActivity extends AppCompatActivity {
                 libVLC = new LibVLC(this, options);
             }
             player = new MediaPlayer(libVLC);
+            if (playerContainer == null) {
+                throw new IllegalStateException("مساحة عرض الفيديو غير جاهزة");
+            }
             if (playerView == null) {
                 playerView = new VLCVideoLayout(this);
-                root.addView(playerView, new LinearLayout.LayoutParams(-1, dp(240)));
+                playerView.setFocusable(true);
             }
+            if (playerView.getParent() instanceof ViewGroup) {
+                ((ViewGroup) playerView.getParent()).removeView(playerView);
+            }
+            playerContainer.removeAllViews();
+            playerContainer.addView(playerView, new FrameLayout.LayoutParams(-1, -1));
+            playerContainer.setVisibility(View.VISIBLE);
             player.attachViews(playerView, null, false, false);
             player.setEventListener(event -> main.post(() -> {
                 if (player == null || playingItem == null) return;
@@ -1380,9 +1394,19 @@ public final class MainActivity extends AppCompatActivity {
             try { player.stop(); player.detachViews(); player.release(); }
             catch (Exception ignored) { }
             player = null;
-            playingItem = null;
         }
+        playingItem = null;
         if (libVLC != null) { libVLC.release(); libVLC = null; }
+        if (playerView != null) {
+            if (playerView.getParent() instanceof ViewGroup) {
+                ((ViewGroup) playerView.getParent()).removeView(playerView);
+            }
+            playerView = null;
+        }
+        if (playerContainer != null) {
+            playerContainer.removeAllViews();
+            playerContainer.setVisibility(View.GONE);
+        }
         if (vlcToggleButton != null) vlcToggleButton.setText("▶ تشغيل");
     }
 
