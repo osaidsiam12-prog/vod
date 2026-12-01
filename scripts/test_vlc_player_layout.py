@@ -54,6 +54,23 @@ class VlcPlayerLayoutContractTest(unittest.TestCase):
         self.assertIn("playerContainer.removeAllViews()", release)
         self.assertIn("playerContainer.setVisibility(View.GONE)", release)
 
+    def test_tv_enters_fullscreen_automatically_and_phone_has_toggle(self):
+        play = method_body(self.source, "private void play(String raw)")
+        self.assertIn("if (isTelevisionDevice()) enterPlayerFullscreen()", play)
+        details = method_body(self.source, "private void showDetails(JSONObject item)")
+        self.assertIn('fullscreenButton = actionButton("⛶ ملء الشاشة")', details)
+        self.assertIn("fullscreenButton.setOnClickListener", details)
+        self.assertIn("fullscreenButton.setVisibility(isTelevisionDevice() ? View.GONE : View.VISIBLE)", details)
+
+    def test_fullscreen_uses_same_player_surface_and_back_restores_details(self):
+        enter = method_body(self.source, "private void enterPlayerFullscreen()")
+        exit_method = method_body(self.source, "private void exitPlayerFullscreen(boolean restoreDetails)")
+        back = method_body(self.source, "public void onBackPressed()")
+        self.assertIn("fullscreenRoot.addView(playerContainer", enter)
+        self.assertIn("detailsRoot.addView(playerContainer", exit_method)
+        self.assertIn("if (playerFullscreen)", back)
+        self.assertIn("exitPlayerFullscreen(true)", back)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
