@@ -94,13 +94,13 @@ class VlcPlayerLayoutContractTest(unittest.TestCase):
         details = method_body(self.source, "private void showDetails(JSONObject item)")
         self.assertIn("playerSeekBar = new SeekBar(this)", details)
         self.assertIn("playerControlsOverlay.addView(controlsPanel", details)
-        self.assertIn("player.setTime(progress)", details)
+        self.assertIn("player.setTime((duration * seekBar.getProgress()) / 1000L)", details)
         self.assertIn("updatePlaybackProgress()", self.source)
 
     def test_audio_and_subtitle_track_selection_is_available(self):
         details = method_body(self.source, "private void showDetails(JSONObject item)")
-        self.assertIn('actionButton("音轨")', details)
-        self.assertIn('actionButton("字幕")', details)
+        self.assertIn('actionButton("الصوت")', details)
+        self.assertIn('actionButton("الترجمة")', details)
         self.assertIn("showTrackSelectionDialog(true)", details)
         self.assertIn("showTrackSelectionDialog(false)", details)
         self.assertIn("getAudioTracks()", self.source)
