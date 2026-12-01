@@ -81,6 +81,11 @@ public final class MainActivity extends AppCompatActivity {
     private MediaPlayer player;
     private VLCVideoLayout playerView;
     private FrameLayout playerContainer;
+    private LinearLayout detailsRoot;
+    private FrameLayout fullscreenRoot;
+    private Button fullscreenButton;
+    private boolean playerFullscreen = false;
+    private int previousSystemUiVisibility = 0;
     private Button vlcToggleButton;
     private final Runnable progressSaver = new Runnable() {
         @Override public void run() {
@@ -770,6 +775,7 @@ public final class MainActivity extends AppCompatActivity {
         root.addView(back, matchWrap());
 
         // Keep the video surface outside the scrolling metadata so it remains visible.
+        detailsRoot = root;
         playerContainer = new FrameLayout(this);
         playerContainer.setVisibility(View.GONE);
         LinearLayout.LayoutParams playerContainerParams = new LinearLayout.LayoutParams(-1, dp(240));
@@ -903,9 +909,16 @@ public final class MainActivity extends AppCompatActivity {
         Button rewindButton = actionButton("⏪ 10");
         vlcToggleButton = actionButton("▶ تشغيل");
         Button forwardButton = actionButton("10 ⏩");
+        fullscreenButton = actionButton("⛶ ملء الشاشة");
+        fullscreenButton.setVisibility(isTelevisionDevice() ? View.GONE : View.VISIBLE);
         vlcControls.addView(rewindButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
         vlcControls.addView(vlcToggleButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
         vlcControls.addView(forwardButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        vlcControls.addView(fullscreenButton, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        fullscreenButton.setOnClickListener(v -> {
+            if (playerFullscreen) exitPlayerFullscreen(true);
+            else enterPlayerFullscreen();
+        });
         details.addView(vlcControls, matchWrap());
         rewindButton.setOnClickListener(v -> {
             if (player != null) player.setTime(Math.max(0, player.getTime() - 10000));
@@ -1119,6 +1132,7 @@ public final class MainActivity extends AppCompatActivity {
             playerContainer.removeAllViews();
             playerContainer.addView(playerView, new FrameLayout.LayoutParams(-1, -1));
             playerContainer.setVisibility(View.VISIBLE);
+            if (isTelevisionDevice()) enterPlayerFullscreen();
             player.attachViews(playerView, null, false, false);
             player.setEventListener(event -> main.post(() -> {
                 if (player == null || playingItem == null) return;
@@ -1387,7 +1401,57 @@ public final class MainActivity extends AppCompatActivity {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
+    private boolean isTelevisionDevice() {
+        android.content.res.Configuration configuration = getResources().getConfiguration();
+        return getPackageManager().hasSystemFeature("android.software.leanback") ||
+            (configuration.uiMode & android.content.res.Configuration.UI_MODE_TYPE_MASK) ==
+                android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
+    }
+
+    private void enterPlayerFullscreen() {
+        if (playerFullscreen || playerContainer == null) return;
+        if (playerContainer.getParent() instanceof ViewGroup) {
+            ((ViewGroup) playerContainer.getParent()).removeView(playerContainer);
+        }
+        fullscreenRoot = new FrameLayout(this);
+        fullscreenRoot.setBackgroundColor(0xFF000000);
+        playerContainer.setVisibility(View.VISIBLE);
+        fullscreenRoot.addView(playerContainer, new FrameLayout.LayoutParams(-1, -1));
+        previousSystemUiVisibility = getWindow().getDecorView().getSystemUiVisibility();
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_FULLSCREEN |
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        playerFullscreen = true;
+        setContentView(fullscreenRoot);
+        if (fullscreenButton != null) fullscreenButton.setText("⛶ خروج من ملء الشاشة");
+    }
+
+    private void exitPlayerFullscreen(boolean restoreDetails) {
+        if (!playerFullscreen) return;
+        if (playerContainer != null && playerContainer.getParent() instanceof ViewGroup) {
+            ((ViewGroup) playerContainer.getParent()).removeView(playerContainer);
+        }
+        getWindow().getDecorView().setSystemUiVisibility(previousSystemUiVisibility);
+        playerFullscreen = false;
+        fullscreenRoot = null;
+        if (restoreDetails && detailsRoot != null) {
+            if (playerContainer != null) {
+                playerContainer.setVisibility(View.VISIBLE);
+                playerContainer.removeAllViews();
+                detailsRoot.addView(playerContainer, 1,
+                    new LinearLayout.LayoutParams(-1, dp(240)));
+            }
+            setContentView(detailsRoot);
+        }
+        if (fullscreenButton != null) fullscreenButton.setText("⛶ ملء الشاشة");
+    }
+
     private void releasePlayer() {
+        exitPlayerFullscreen(false);
         main.removeCallbacks(progressSaver);
         savePlaybackProgress();
         if (player != null) {
@@ -1404,13 +1468,21 @@ public final class MainActivity extends AppCompatActivity {
             playerView = null;
         }
         if (playerContainer != null) {
+            if (playerContainer.getParent() instanceof ViewGroup) {
+                ((ViewGroup) playerContainer.getParent()).removeView(playerContainer);
+            }
             playerContainer.removeAllViews();
             playerContainer.setVisibility(View.GONE);
         }
+        if (fullscreenButton != null) fullscreenButton.setText("⛶ ملء الشاشة");
         if (vlcToggleButton != null) vlcToggleButton.setText("▶ تشغيل");
     }
 
     @Override public void onBackPressed() {
+        if (playerFullscreen) {
+            exitPlayerFullscreen(true);
+            return;
+        }
         if (selectedItem != null) {
             selectedItem = null;
             showLibrary();
