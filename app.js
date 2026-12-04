@@ -133,21 +133,50 @@
     document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b===btn));
     render();
   }));
+  async function loadCatalogData() {
+    const cloud = window.RIWAQ_CLOUD || {};
+    if (cloud.supabaseUrl && cloud.supabaseAnonKey) {
+      const endpoint = cloud.supabaseUrl.replace(/\/$/, "") + "/rest/v1/published_catalog?select=data";
+      const response = await fetch(endpoint, {cache:"no-store", headers:{
+        apikey:cloud.supabaseAnonKey,
+        Authorization:"Bearer " + cloud.supabaseAnonKey
+      }});
+      if (!response.ok) throw new Error("Supabase HTTP " + response.status);
+      const rows = await response.json();
+      if (!Array.isArray(rows)) throw new Error("صيغة Supabase غير صحيحة");
+      if (!rows.length) throw new Error("Supabase catalog is empty; use static fallback");
+      return {items:rows.map(row=>row && row.data).filter(Boolean), source:"cloud"};
+    }
+    const response = await fetch(CATALOG_URL,{cache:"no-store"});
+    if(!response.ok) throw new Error("HTTP "+response.status);
+    const data = await response.json();
+    if(!data || !Array.isArray(data.items)) throw new Error("صيغة الكتالوج غير صحيحة");
+    return {items:data.items, source:"static"};
+  }
   async function init() {
     try {
-      const response = await fetch(CATALOG_URL,{cache:"no-store"});
-      if(!response.ok) throw new Error("HTTP "+response.status);
-      const data = await response.json();
-      if(!data || !Array.isArray(data.items)) throw new Error("صيغة الكتالوج غير صحيحة");
-      items = data.items.filter(x=>x && typeof x.id==="string" && typeof x.title==="string");
+      let result;
+      try {
+        result = await loadCatalogData();
+      } catch (cloudError) {
+        const cloud = window.RIWAQ_CLOUD || {};
+        if (!cloud.supabaseUrl || !cloud.supabaseAnonKey) throw cloudError;
+        console.warn("Supabase catalog unavailable; trying static fallback:", cloudError);
+        const response = await fetch(CATALOG_URL,{cache:"no-store"});
+        if(!response.ok) throw new Error("Supabase and static catalog unavailable");
+        const data = await response.json();
+        if(!data || !Array.isArray(data.items)) throw new Error("صيغة الكتالوج غير صحيحة");
+        result = {items:data.items, source:"fallback"};
+      }
+      items = result.items.filter(x=>x && typeof x.id==="string" && typeof x.title==="string");
       suggestions.innerHTML = [...new Set(items.flatMap(x=>[x.title,x.original_title]).filter(Boolean))].map(value=>"<option value=\""+safe(value)+"\">").join("");
-      status.textContent = "المكتبة متصلة";
+      status.textContent = result.source === "cloud" ? "المكتبة متصلة بالسحابة" : "المكتبة متصلة";
       notice.hidden = false;
       notice.textContent = "تنبيه: ظهور العمل في المكتبة لا يعني توفر بث. روابط التشغيل لا تظهر إلا إذا كان stream_authorized = true.";
       render();
     } catch (error) {
       status.textContent = "تعذر تحميل المكتبة";
-      grid.innerHTML = '<div class="empty">تعذر تحميل catalog.json. افتح الموقع عبر استضافة تدعم HTTPS بدلاً من فتح الملف محلياً.</div>';
+      grid.innerHTML = '<div class="empty">تعذر تحميل المكتبة. تحقق من إعداد cloud-config.js أو استضافة catalog.json عبر HTTPS.</div>';
       console.error("Catalog load failed:",error);
     }
   }

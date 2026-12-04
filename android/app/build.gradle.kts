@@ -1,5 +1,9 @@
 plugins { id("com.android.application") }
 
+val supabaseUrl = providers.gradleProperty("SUPABASE_URL").orElse("").get()
+val supabaseAnonKey = providers.gradleProperty("SUPABASE_ANON_KEY").orElse("").get()
+val mediaGatewayUrl = providers.gradleProperty("MEDIA_GATEWAY_URL").orElse("https://riwaq-media-gateway.osaid-siam12.workers.dev").get()
+
 android {
     namespace = "com.riwaq.vod"
     compileSdk = 35
@@ -10,7 +14,12 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
+        buildConfigField("String", "MEDIA_GATEWAY_URL", "\"$mediaGatewayUrl\"")
     }
+
+    buildFeatures { buildConfig = true }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
