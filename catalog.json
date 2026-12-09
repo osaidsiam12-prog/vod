@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-09",
   "items": [
     {
       "id": "theeb-2014",
@@ -661,7 +661,10 @@
       "stream_url": null,
       "stream_authorized": false,
       "last_verified": "2026-11-29",
-      "availability_status": "metadata_only"
+      "availability_status": "metadata_only",
+      "wikidata_id": "Q17514104",
+      "wikidata_url": "https://www.wikidata.org/wiki/Q17514104",
+      "metadata_provider": "Wikidata"
     },
     {
       "id": "blade-runner-2099-2026",
